@@ -228,10 +228,10 @@ textarea.mini{min-height:70px;}
     </div>
 
     <!-- दैनिक अपडेट -->
-    <div class="card">
+    <div class="card" id="updFormCard">
       <h2>📰 दैनिक अपडेट (रोज़ की खबर)</h2>
-      <div class="sub">तारीख़ चुनकर उस दिन की खबर लिखें और “अभी पोस्ट करें” दबाएँ — नीचे दिनवार (day-wise) सूची में किसी भी दिन की पोस्ट जोड़ें, संपादित करें या हटाएँ।</div>
-      <div class="sub">यहाँ रोज़ाना संदेश/जानकारी लिखें और <b>“📢 अभी पोस्ट करें”</b> दबाएँ — वेबसाइट पर सबको दिखेगी और जितनी भी पुरानी हिस्ट्री हो, सब सुरक्षित रहेगी।</div>
+      <div class="sub">तारीख़ चुनकर उस दिन की खबर लिखें और <b>“📢 अभी पोस्ट करें”</b> दबाएँ — नीचे दिनवार सूची में किसी भी दिन की पोस्ट जोड़ें, संपादित करें या हटाएँ।</div>
+      <div id="updEditBanner" style="display:none;background:#FFF3E0;border:2px dashed #B34700;border-radius:12px;padding:10px 14px;margin:10px 0;font-size:.92rem;color:#4E1A00;">✏️ <b>संपादन मोड:</b> <span id="updEditName"></span> — बदलाव करके नीचे <b>“💾 बदलाव सेव करें”</b> दबाएँ।</div>
       <div class="grid">
         <div class="field"><label>तारीख़ (किस दिन की अपडेट?)</label><div style="display:flex;gap:8px;"><input id="u_date" type="date" style="flex:1;"><button type="button" class="btn btn-ghost btn-small" onclick="setToday()">📅 आज</button></div></div>
         <div class="field"><label>शीर्षक</label><input id="u_title" type="text" placeholder="जैसे: आज गोपाष्टमी उत्सव का आयोजन"></div>
@@ -833,13 +833,16 @@ function setToday(){
 }
 async function delDay(d){
   if (!confirm(fmtUpdDate(d) + " की सभी अपडेट हटाएँ?")) return;
+  var editingRef = editingIdx >= 0 ? data.updates[editingIdx] : null;
   data.updates = data.updates.filter(function(u){ return String(u.date||"") !== d; });
+  if (editingRef) { editingIdx = data.updates.indexOf(editingRef); if (editingIdx < 0) resetUpdForm(); }
   renderUpdates();
   await saveToGitHub();
   toast("दिन की अपडेट हटा दी गईं");
 }
 function resetUpdForm(){
   editingIdx = -1;
+  var bn = document.getElementById("updEditBanner"); if (bn) bn.style.display = "none";
   pendingUpdImage = "";
   ["u_title","u_text","u_link","u_linkLabel"].forEach(function(id){ document.getElementById(id).value = ""; });
   document.getElementById("u_date").value = new Date().toISOString().slice(0,10);
@@ -860,12 +863,22 @@ function editUpdate(i){
   document.getElementById("uImageName").textContent = u.image ? ("वर्तमान: " + u.image + " — नई तस्वीर चुनें तो बदल जाएगी") : "कोई तस्वीर नहीं (डिफ़ॉल्ट तस्वीर दिखेगी)";
   document.getElementById("btnPost").textContent = "💾 बदलाव सेव करें";
   document.getElementById("btnCancelEdit").style.display = "inline-flex";
-  window.scrollTo({ top: 0, behavior: "smooth" });
+  var bn = document.getElementById("updEditBanner");
+  if (bn) {
+    bn.style.display = "block";
+    document.getElementById("updEditName").textContent = "\u201c" + (u.title || "(बिना शीर्षक)") + "\u201d";
+  }
+  var card = document.getElementById("updFormCard");
+  if (card && card.scrollIntoView) card.scrollIntoView({ behavior: "smooth", block: "start" });
+  setTimeout(function(){ try { document.getElementById("u_title").focus(); } catch(e){} }, 450);
+  toast("✏️ संपादन मोड चालू — बदलाव करके \u201c💾 बदलाव सेव करें\u201d दबाएँ");
 }
 function cancelEdit(){ resetUpdForm(); toast("रद्द कर दिया"); }
 async function delUpdate(i){
   if (!confirm("यह अपडेट हटाएँ?")) return;
+  var editingRef = editingIdx >= 0 ? data.updates[editingIdx] : null;
   data.updates.splice(i,1);
+  if (editingRef) { editingIdx = data.updates.indexOf(editingRef); if (editingIdx < 0) resetUpdForm(); }
   renderUpdates();
   await saveToGitHub();
 }
@@ -940,5 +953,6 @@ if (gh) {
   applyConfig(window.SITE_CONFIG || {});
 }
 </script>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a68363330bcc0ed9',t:'MTc5Njk4MDU1NA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a68363330bcc0ed9',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>
