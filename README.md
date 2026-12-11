@@ -41,4 +41,5 @@ GitHub Pages (मुफ़्त — ऊपर देखें), Netlify/Vercel 
 - सेक्शन: Hero • आँकड़े • हमारे बारे में (श्लोक carousel) • सेवाएं • सेवा-प्रक्रिया • सहयोग (QR) • गैलरी (lightbox) • संपर्क
 - WhatsApp फ़ॉर्म, floating WhatsApp, 24×7 हेल्पलाइन, Instagram
 - **एडमिन पैनल (admin.html)** — deploy के बाद पूरी वेबसाइट खुद एडिट करें
+- **दैनिक अपडेट (Daily Updates)** — रोज़ का संदेश + लिंक + तस्वीर; नई ऊपर, पूरी हिस्ट्री वेबसाइट पर सुरक्षित
 - Scroll progress bar, animations, मोबाइल-रेस्पॉन्सिव, SEO + Schema.org

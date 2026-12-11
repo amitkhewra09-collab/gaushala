@@ -230,9 +230,10 @@ textarea.mini{min-height:70px;}
     <!-- दैनिक अपडेट -->
     <div class="card">
       <h2>📰 दैनिक अपडेट (रोज़ की खबर)</h2>
+      <div class="sub">तारीख़ चुनकर उस दिन की खबर लिखें और “अभी पोस्ट करें” दबाएँ — नीचे दिनवार (day-wise) सूची में किसी भी दिन की पोस्ट जोड़ें, संपादित करें या हटाएँ।</div>
       <div class="sub">यहाँ रोज़ाना संदेश/जानकारी लिखें और <b>“📢 अभी पोस्ट करें”</b> दबाएँ — वेबसाइट पर सबको दिखेगी और जितनी भी पुरानी हिस्ट्री हो, सब सुरक्षित रहेगी।</div>
       <div class="grid">
-        <div class="field"><label>तारीख़</label><input id="u_date" type="date"></div>
+        <div class="field"><label>तारीख़ (किस दिन की अपडेट?)</label><div style="display:flex;gap:8px;"><input id="u_date" type="date" style="flex:1;"><button type="button" class="btn btn-ghost btn-small" onclick="setToday()">📅 आज</button></div></div>
         <div class="field"><label>शीर्षक</label><input id="u_title" type="text" placeholder="जैसे: आज गोपाष्टमी उत्सव का आयोजन"></div>
       </div>
       <div class="field"><label>संदेश / जानकारी</label><textarea id="u_text" rows="4" placeholder="यहाँ लिखें… (एक से अधिक पंक्तियाँ चलेंगी)"></textarea></div>
@@ -795,21 +796,47 @@ function fmtUpdDate(iso){
 function renderUpdates(){
   var box = document.getElementById("updatesList");
   if (!box) return;
+  data.updates.sort(function(a,b){ return String(b.date||"").localeCompare(String(a.date||"")); });
   if (!data.updates.length) {
-    box.innerHTML = '<div class="sub" style="margin:8px 0;">अभी कोई अपडेट नहीं — ऊपर से पहली पोस्ट करें।</div>';
+    box.innerHTML = '<div class="sub" style="margin:8px 0;">अभी कोई अपडेट नहीं — ऊपर तारीख़ चुनकर पहली पोस्ट करें।</div>';
     return;
   }
-  box.innerHTML = data.updates.map(function(u,i){
-    return '<div class="row-item" style="grid-template-columns:110px 2.4fr 1.2fr auto;">'+
-      '<b style="color:#4E1A00;">'+fmtUpdDate(u.date)+'</b>'+
-      '<div><b>'+esc(u.title||"(बिना शीर्षक)")+'</b><div style="font-size:.82rem;color:#84634F;">'+esc(String(u.text||"").slice(0,90))+'</div></div>'+
-      '<div style="font-size:.78rem;color:#84634F;word-break:break-all;">'+esc(u.link||"")+'</div>'+
-      '<div style="display:flex;gap:6px;">'+
-        '<button class="btn btn-ghost btn-small" onclick="editUpdate('+i+')" title="संपादित करें">✏️</button>'+
-        '<button class="btn-del" onclick="delUpdate('+i+')" title="हटाएँ">✕</button>'+
+  var todayIso = new Date().toISOString().slice(0,10);
+  var groups = [], byDate = {};
+  data.updates.forEach(function(u,i){
+    var d = String(u.date || "");
+    if (!byDate[d]) { byDate[d] = []; groups.push(d); }
+    byDate[d].push(i);
+  });
+  box.innerHTML = groups.map(function(d){
+    var tag = d === todayIso ? " (आज)" : "";
+    return '<div style="margin:14px 0 6px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;">'+
+      '<b style="color:#B34700;font-size:.95rem;">📅 '+fmtUpdDate(d)+tag+'</b>'+
+      '<span style="font-size:.75rem;color:#84634F;">'+byDate[d].length+' पोस्ट</span>'+
+      '<button class="btn-del" style="font-size:.72rem;padding:3px 10px;" onclick="delDay(\''+d+'\')">इस दिन की सभी हटाएँ</button>'+
       '</div>'+
-    '</div>';
+      byDate[d].map(function(i){
+        var u = data.updates[i];
+        return '<div class="row-item" style="grid-template-columns:2.4fr 1.2fr auto;">'+
+          '<div><b>'+esc(u.title||"(बिना शीर्षक)")+'</b><div style="font-size:.82rem;color:#84634F;">'+esc(String(u.text||"").slice(0,90))+'</div></div>'+
+          '<div style="font-size:.78rem;color:#84634F;word-break:break-all;">'+esc(u.link||"")+'</div>'+
+          '<div style="display:flex;gap:6px;">'+
+            '<button class="btn btn-ghost btn-small" onclick="editUpdate('+i+')" title="संपादित करें">✏️</button>'+
+            '<button class="btn-del" onclick="delUpdate('+i+')" title="हटाएँ">✕</button>'+
+          '</div>'+
+        '</div>';
+      }).join("");
   }).join("");
+}
+function setToday(){
+  document.getElementById("u_date").value = new Date().toISOString().slice(0,10);
+}
+async function delDay(d){
+  if (!confirm(fmtUpdDate(d) + " की सभी अपडेट हटाएँ?")) return;
+  data.updates = data.updates.filter(function(u){ return String(u.date||"") !== d; });
+  renderUpdates();
+  await saveToGitHub();
+  toast("दिन की अपडेट हटा दी गईं");
 }
 function resetUpdForm(){
   editingIdx = -1;
@@ -913,6 +940,5 @@ if (gh) {
   applyConfig(window.SITE_CONFIG || {});
 }
 </script>
-<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a683254b597d45ec',t:'MTc5Njk3ODAxOQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a683254b597d45ec',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</body>
 </html>
