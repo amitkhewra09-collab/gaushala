@@ -882,7 +882,9 @@ async function delUpdate(i){
   renderUpdates();
   await saveToGitHub();
 }
+var _posting = false;
 async function postUpdate(){
+  if (_posting) return;
   if (!gh) { toast("पहले GitHub जोड़ें", true); return; }
   var date = document.getElementById("u_date").value || new Date().toISOString().slice(0,10);
   var title = document.getElementById("u_title").value.trim();
@@ -890,37 +892,64 @@ async function postUpdate(){
   var link = document.getElementById("u_link").value.trim();
   var linkLabel = document.getElementById("u_linkLabel").value.trim();
   if (!title && !text) { toast("कम से कम शीर्षक या संदेश लिखें", true); return; }
-  var prevImg = editingIdx >= 0 ? (data.updates[editingIdx].image || "") : "";
-  var item = { date: date, title: title, text: text, link: link, linkLabel: linkLabel, image: pendingUpdImage || prevImg || "" };
-  if (editingIdx >= 0) {
-    data.updates[editingIdx] = item;
-  } else {
-    data.updates.unshift(item);
+  _posting = true;
+  var pb = document.getElementById("btnPost");
+  if (pb) pb.disabled = true;
+  try {
+    var prevImg = editingIdx >= 0 ? (data.updates[editingIdx].image || "") : "";
+    var item = { date: date, title: title, text: text, link: link, linkLabel: linkLabel, image: pendingUpdImage || prevImg || "" };
+    if (editingIdx >= 0) {
+      data.updates[editingIdx] = item;
+    } else {
+      data.updates.unshift(item);
+    }
+    renderUpdates();
+    await saveToGitHub();
+    resetUpdForm();
+  } finally {
+    _posting = false;
+    if (pb) pb.disabled = false;
   }
-  renderUpdates();
-  await saveToGitHub();
-  resetUpdForm();
 }
 
 /* ---------- सेव (GitHub कमिट) ---------- */
-async function saveToGitHub(){
+var _saveChain = Promise.resolve();
+function saveToGitHub(){
+  _saveChain = _saveChain.then(function(){ return _saveToGitHubCore(); });
+  return _saveChain;
+}
+async function _saveToGitHubCore(){
   if (!gh) { toast("पहले GitHub जोड़ें", true); return; }
   var btn = document.getElementById("btnSave");
   btn.disabled = true; btn.textContent = "सेव हो रहा है…";
   try {
     var text = buildConfig();
-    var sha = null;
-    try {
-      var f = await getFile("config.js");
-      sha = f.sha;
-    } catch (e) { /* नई फ़ाइल बनेगी */ }
-    await putFile("config.js", toB64(text), "admin: वेबसाइट सेटिंग्स अपडेट — " + new Date().toLocaleString("hi-IN"), sha);
-    markClean();
-    toast("✅ सेव हो गया! वेबसाइट 1-2 मिनट में अपडेट हो जाएगी 🎉");
+    var msg = "admin: वेबसाइट सेटिंग्स अपडेट — " + new Date().toLocaleString("hi-IN");
+    var lastErr = null;
+    for (var attempt = 0; attempt < 4; attempt++) {
+      try {
+        var sha = null;
+        try { var f = await getFile("config.js"); sha = f.sha; } catch (e2) { sha = null; }
+        await putFile("config.js", toB64(text), msg, sha);
+        markClean();
+        toast("✅ सेव हो गया! वेबसाइट 1-2 मिनट में अपडेट हो जाएगी 🎉");
+        return;
+      } catch (e3) {
+        lastErr = e3;
+        var m = String((e3 && e3.message) || e3);
+        if (/does not match|already exists|409|422|Conflict/i.test(m)) {
+          await new Promise(function(res){ setTimeout(res, 700 * (attempt + 1)); });
+          continue;
+        }
+        throw e3;
+      }
+    }
+    throw lastErr;
   } catch (e) {
-    toast("❌ सेव नहीं हुआ: " + e.message, true);
+    toast("❌ सेव नहीं हुआ: " + ((e && e.message) || e), true);
+  } finally {
+    btn.disabled = false; btn.textContent = "💾 सेव करें (लाइव वेबसाइट पर)";
   }
-  btn.disabled = false; btn.textContent = "💾 सेव करें (लाइव वेबसाइट पर)";
 }
 
 /* ---------- बैकअप ---------- */
@@ -953,6 +982,6 @@ if (gh) {
   applyConfig(window.SITE_CONFIG || {});
 }
 </script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a68363330bcc0ed9',t:'MTc5Njk4MDU1NA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a68363330bcc0ed9',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6837847d87e2160',t:'MTc5Njk4MTQxOA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6837847d87e2160',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>
