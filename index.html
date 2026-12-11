@@ -102,6 +102,19 @@ section{position:relative;}
 .btn-wa{background:#25D366;color:#fff;box-shadow:0 12px 28px rgba(37,211,102,.35);}
 .btn-wa:hover{transform:translateY(-3px);}
 
+/* ---------- Updates Strip (chalti hui ticker) ---------- */
+.updates-strip{display:flex;align-items:stretch;background:linear-gradient(90deg,#FFF4E0,#FFE9C4);border-bottom:1px solid var(--border);overflow:hidden;}
+.us-label{display:flex;align-items:center;gap:8px;background:linear-gradient(135deg,var(--saffron),#FF8F00);color:#fff;
+  font-weight:700;font-size:.86rem;padding:9px 20px;white-space:nowrap;box-shadow:6px 0 18px rgba(255,111,0,.22);z-index:2;}
+.us-track-wrap{flex:1;overflow:hidden;display:flex;align-items:center;}
+.us-track{display:flex;width:max-content;animation:scrollX 55s linear infinite;}
+.us-track:hover{animation-play-state:paused;}
+.us-item{display:inline-flex;align-items:center;gap:10px;white-space:nowrap;font-size:.94rem;font-weight:600;
+  color:var(--maroon-2);padding:9px 0;}
+.us-item:hover{color:var(--saffron-deep);}
+.us-item .us-date{color:var(--saffron-deep);font-size:.84rem;}
+.us-sep{color:var(--gold);padding:0 22px;align-self:center;}
+
 /* ---------- Top Bar ---------- */
 .topbar{background:linear-gradient(90deg,#4E1A00,#7A2E00 55%,#4E1A00);color:#FFE9C4;font-size:.88rem;padding:9px 0;}
 .topbar .container{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 22px;}
@@ -262,6 +275,25 @@ header.scrolled .nav-row{padding:8px 0;}
 .tl-step:hover .tl-ico{transform:translateY(-8px) scale(1.05);}
 .tl-step h4{font-size:1.22rem;margin-bottom:8px;}
 .tl-step p{font-size:.93rem;color:var(--muted);max-width:240px;margin-inline:auto;}
+
+/* ---------- Daily Updates ---------- */
+.updates{background:linear-gradient(180deg,#FFFDF7,#FFF4E0);}
+.upd-list{display:grid;gap:20px;max-width:940px;margin-inline:auto;}
+.upd-card{display:grid;grid-template-columns:250px 1fr;background:#fff;border:1.5px solid var(--border);
+  border-radius:20px;overflow:hidden;box-shadow:var(--shadow);transition:.35s;}
+.upd-card:hover{transform:translateY(-6px);box-shadow:var(--shadow-lg);}
+.upd-card.no-img{grid-template-columns:1fr;}
+.upd-img{overflow:hidden;background:linear-gradient(135deg,#FFE9C4,#FFCC80);min-height:190px;}
+.upd-img img{width:100%;height:100%;object-fit:cover;min-height:190px;}
+.upd-body{padding:22px 26px;}
+.upd-date{display:inline-flex;align-items:center;gap:8px;background:var(--cream-2);border:1px solid var(--border);
+  color:var(--maroon-2);font-size:.82rem;font-weight:700;padding:5px 14px;border-radius:999px;margin-bottom:10px;}
+.upd-body h3{font-size:1.32rem;margin-bottom:8px;}
+.upd-body p{color:#5D4037;font-size:.97rem;white-space:pre-line;}
+.upd-link{display:inline-flex;align-items:center;gap:8px;margin-top:13px;color:var(--saffron-deep);font-weight:700;font-size:.93rem;}
+.upd-link:hover{gap:12px;}
+.upd-more{display:inline-flex;margin:26px auto 0;}
+@media (max-width:640px){.upd-card{grid-template-columns:1fr;}.upd-img{min-height:170px;}}
 
 /* ---------- Yogdan (Contribution) ---------- */
 .yogdan{background:
@@ -454,6 +486,13 @@ footer::before{content:"";position:absolute;top:0;left:0;right:0;height:5px;
 </head>
 <body>
 
+<div class="updates-strip" id="updatesStrip" style="display:none;">
+  <div class="us-label">🔔 आज की अपडेट</div>
+  <div class="us-track-wrap">
+    <div class="us-track" id="usTrack"></div>
+  </div>
+</div>
+
 <div class="progress-bar" id="progressBar"></div>
 
 <!-- ================= TOP BAR ================= -->
@@ -492,6 +531,7 @@ footer::before{content:"";position:absolute;top:0;left:0;right:0;height:5px;
       <a href="#home">मुख्य पृष्ठ</a>
       <a href="#about">हमारे बारे में</a>
       <a href="#seva">सेवाएं</a>
+      <a href="#updates">दैनिक अपडेट</a>
       <a href="#yogdan">सहयोग</a>
       <a href="#gallery">गैलरी</a>
       <a href="#contact">संपर्क</a>
@@ -588,7 +628,6 @@ footer::before{content:"";position:absolute;top:0;left:0;right:0;height:5px;
 <section class="stats-band">
   <div class="container">
     <div class="stats-grid" id="statsGrid"></div>
-    <p class="stats-note">* ये आँकड़े config.js से अपडेट होते हैं — समिति से पुष्टि कर वास्तविक आँकड़े दर्ज करें।</p>
   </div>
 </section>
 
@@ -658,7 +697,6 @@ footer::before{content:"";position:absolute;top:0;left:0;right:0;height:5px;
         <svg width="26" height="26" viewBox="0 0 64 64"><g fill="#FFB300"><ellipse cx="32" cy="18" rx="8" ry="16"/><ellipse cx="32" cy="46" rx="8" ry="16"/><ellipse cx="18" cy="32" rx="16" ry="8"/><ellipse cx="46" cy="32" rx="16" ry="8"/></g><circle cx="32" cy="32" r="6" fill="#FF6F00"/></svg>
         <div class="line r"></div>
       </div>
-      <p class="reveal d2">उद्धार से लेकर उपचार, पोषण और संरक्षण तक — गौवंश के सम्पूर्ण कल्याण हेतु समर्पित सेवाएं।</p>
     </div>
     <div class="seva-grid">
       <div class="seva-card reveal">
@@ -707,7 +745,6 @@ footer::before{content:"";position:absolute;top:0;left:0;right:0;height:5px;
         <svg width="26" height="26" viewBox="0 0 64 64"><text x="32" y="46" font-size="42" text-anchor="middle" fill="#FFB300" font-family="serif">ॐ</text></svg>
         <div class="line r"></div>
       </div>
-      <p class="reveal d2">एक कॉल से लेकर आजीवन संरक्षण तक — हमारी गौ सेवा की सुव्यवस्थित यात्रा।</p>
     </div>
     <div class="timeline">
       <div class="tl-step reveal">
@@ -742,6 +779,22 @@ footer::before{content:"";position:absolute;top:0;left:0;right:0;height:5px;
   </div>
 </section>
 
+<!-- ================= DAILY UPDATES (config.js से) ================= -->
+<section class="updates sec-pad" id="updates">
+  <div class="container">
+    <div class="sec-head">
+      <div class="sec-pill reveal">॥ दैनिक अपडेट एवं समाचार ॥</div>
+      <h2 class="reveal d1">आज की अपडेट — गौ सेवा की डायरी</h2>
+      <div class="divider-orn reveal d1"><div class="line"></div>
+        <svg width="26" height="26" viewBox="0 0 64 64"><text x="32" y="46" font-size="42" text-anchor="middle" fill="#FFB300" font-family="serif">ॐ</text></svg>
+        <div class="line r"></div>
+      </div>
+    </div>
+    <div class="upd-list" id="updList"></div>
+    <div style="text-align:center;"><button class="btn btn-outline upd-more" id="updMore" style="display:none;"></button></div>
+  </div>
+</section>
+
 <!-- ================= YOGDAN (CONTRIBUTION) ================= -->
 <section class="yogdan sec-pad" id="yogdan">
   <svg class="yogdan-mandala" viewBox="0 0 200 200" aria-hidden="true">
@@ -757,10 +810,6 @@ footer::before{content:"";position:absolute;top:0;left:0;right:0;height:5px;
         <svg width="26" height="26" viewBox="0 0 64 64"><text x="32" y="46" font-size="42" text-anchor="middle" fill="#FFD54F" font-family="serif">ॐ</text></svg>
         <div class="line r" style="background:linear-gradient(270deg,transparent,#FFD54F)"></div>
       </div>
-      <p class="reveal d2">
-        यहाँ कोई अनिवार्य शुल्क नहीं — जो भक्त इच्छुक हों, वे नीचे दिए QR कोड से गौ सेवा में अपना
-        स्वैच्छिक सहयोग (योगदान) दे सकते हैं। आपका हर सहयोग सीधे गौ माता की सेवा में लगता है।
-      </p>
       <div class="no-daan-badge reveal d2">
         <svg width="19" height="19" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#66BB6A"/><path d="M8 12.5l2.5 2.5L16 9.5" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
         केवल स्वैच्छिक योगदान — कोई अनिवार्यता नहीं
@@ -786,8 +835,7 @@ footer::before{content:"";position:absolute;top:0;left:0;right:0;height:5px;
           <b>UPI ID:</b> <span id="upiIdText" style="color:#8D6E63;">[config.js में दर्ज करें]</span>
         </div>
         <div class="qr-note">
-          <b>कृपया ध्यान दें:</b> UPI QR एवं UPI ID config.js / admin.html के माध्यम से अपडेट करें।
-          सहयोग के बाद अपनी रसीद/स्क्रीनशॉट व्हाट्सएप पर अवश्य भेजें।
+          सहयोग के बाद अपनी रसीद / स्क्रीनशॉट व्हाट्सएप पर अवश्य भेजें।
         </div>
       </div>
 
@@ -842,10 +890,8 @@ footer::before{content:"";position:absolute;top:0;left:0;right:0;height:5px;
         <svg width="26" height="26" viewBox="0 0 64 64"><g fill="#FFB300"><ellipse cx="32" cy="18" rx="8" ry="16"/><ellipse cx="32" cy="46" rx="8" ry="16"/><ellipse cx="18" cy="32" rx="16" ry="8"/><ellipse cx="46" cy="32" rx="16" ry="8"/></g><circle cx="32" cy="32" r="6" fill="#FF6F00"/></svg>
         <div class="line r"></div>
       </div>
-      <p class="reveal d2">गौशाला की दिनचर्या, उपचार, पोषण एवं उत्सवों की मनोहर तस्वीरें — बड़ा करके देखने हेतु क्लिक करें।</p>
     </div>
     <div class="gal-grid" id="galGrid"></div>
-    <p class="stats-note" style="margin-top:20px;">* नई तस्वीरें config.js / admin.html से जोड़ें — GitHub पर images/ में अपलोड करके।</p>
 
     <div class="insta-strip reveal" id="instaStrip">
       <div class="is-left">
@@ -875,7 +921,6 @@ footer::before{content:"";position:absolute;top:0;left:0;right:0;height:5px;
         <svg width="26" height="26" viewBox="0 0 64 64"><text x="32" y="46" font-size="42" text-anchor="middle" fill="#FFB300" font-family="serif">ॐ</text></svg>
         <div class="line r"></div>
       </div>
-      <p class="reveal d2">गौ सेवा, सहयोग, रेस्क्यू अथवा किसी भी जानकारी हेतु हमें कभी भी संपर्क करें।</p>
     </div>
     <div class="contact-grid">
       <div class="info-stack">
@@ -989,6 +1034,7 @@ footer::before{content:"";position:absolute;top:0;left:0;right:0;height:5px;
           <li><a href="#about">→ हमारे बारे में</a></li>
           <li><a href="#seva">→ हमारी सेवाएं</a></li>
           <li><a href="#process">→ सेवा की प्रक्रिया</a></li>
+          <li><a href="#updates">→ दैनिक अपडेट</a></li>
           <li><a href="#yogdan">→ सहयोग / योगदान</a></li>
           <li><a href="#gallery">→ गैलरी</a></li>
           <li><a href="#contact">→ संपर्क करें</a></li>
@@ -1193,6 +1239,78 @@ footer::before{content:"";position:absolute;top:0;left:0;right:0;height:5px;
     }
   }
 
+  /* ---------- 4c. दैनिक अपडेट (config से) ---------- */
+  (function(){
+    var updList = document.getElementById("updList");
+    if (!updList) return;
+    var updates = (C.updates || []).slice();
+    updates.sort(function(a, b){ return String(b.date || "").localeCompare(String(a.date || "")); });
+    var defaultUpdImg = C.updatesDefaultImage || "images/update-default.jpg";
+    function fmtDate(iso){
+      try {
+        var d = new Date(String(iso || "") + "T00:00:00");
+        if (isNaN(d)) return esc(iso);
+        return d.toLocaleDateString("hi-IN", { day: "numeric", month: "long", year: "numeric" });
+      } catch (e) { return esc(iso); }
+    }
+    if (updates.length) {
+      updList.innerHTML = updates.map(function(u, i) {
+        var img = u.image || defaultUpdImg;
+        return '<div class="upd-card reveal' + (i && i < 4 ? " d" + Math.min(i, 3) : "") + (img ? "" : " no-img") + '"' +
+          (i >= 4 ? ' data-extra="1" style="display:none"' : "") + '>' +
+          (img ? '<div class="upd-img"><img src="' + esc(img) + '" alt="' + esc(u.title || "गौ सेवा अपडेट") + '" loading="lazy"></div>' : "") +
+          '<div class="upd-body">' +
+            '<div class="upd-date">📅 ' + fmtDate(u.date) + '</div>' +
+            (u.title ? "<h3>" + esc(u.title) + "</h3>" : "") +
+            (u.text ? "<p>" + esc(u.text) + "</p>" : "") +
+            (u.link ? '<a class="upd-link" href="' + esc(u.link) + '" target="_blank" rel="noopener">' + esc(u.linkLabel || "अधिक जानकारी") + ' →</a>' : "") +
+          '</div></div>';
+      }).join("");
+      var extras = updList.querySelectorAll('[data-extra="1"]');
+      var moreBtn = document.getElementById("updMore");
+      if (extras.length && moreBtn) {
+        moreBtn.style.display = "inline-flex";
+        moreBtn.textContent = "और पुरानी अपडेट देखें (" + extras.length + ")";
+        moreBtn.addEventListener("click", function() {
+          extras.forEach(function(el){ el.style.display = ""; });
+          updList.querySelectorAll(".reveal").forEach(function(el){ el.classList.add("in"); });
+          moreBtn.style.display = "none";
+        });
+      }
+    } else {
+      updList.innerHTML = '<div class="upd-card no-img"><div class="upd-body"><h3>🙏 जल्द ही नई अपडेट…</h3>' +
+        '<p>गौ सेवा से जुड़ी दैनिक जानकारियाँ एवं सूचनाएँ यहाँ दिखेंगी।</p></div></div>';
+    }
+  })();
+
+  /* ---------- 4d. चलती हुई अपडेट स्ट्रिप (sabse upar) ---------- */
+  (function(){
+    var strip = document.getElementById("updatesStrip");
+    var track = document.getElementById("usTrack");
+    if (!strip || !track) return;
+    var ups = (C.updates || []).slice().sort(function(a, b){ return String(b.date || "").localeCompare(String(a.date || "")); });
+    if (!ups.length) return;
+    function shortTxt(u){
+      var t = (u.title || "") + (u.title && u.text ? " — " : "") + (u.text || "");
+      t = t.replace(/\s+/g, " ").trim();
+      return t.length > 110 ? t.slice(0, 107) + "…" : t;
+    }
+    function fmtD(iso){
+      try {
+        var d = new Date(String(iso || "") + "T00:00:00");
+        if (isNaN(d)) return "";
+        return d.toLocaleDateString("hi-IN", { day: "numeric", month: "short" });
+      } catch (e) { return ""; }
+    }
+    var seg = ups.slice(0, 10).map(function(u){
+      var href = u.link || "#updates";
+      return '<a class="us-item" href="' + esc(href) + '"' + (u.link ? ' target="_blank" rel="noopener"' : "") + '>' +
+        '<span class="us-date">📅 ' + fmtD(u.date) + '</span><span>' + esc(shortTxt(u)) + '</span></a>';
+    }).join('<span class="us-sep">◆</span>') + '<span class="us-sep">◆</span>';
+    track.innerHTML = seg + seg;
+    strip.style.display = "flex";
+  })();
+
   /* ---------- 5. गैलरी (config से) + lightbox ---------- */
   var galGrid = document.getElementById("galGrid");
   if (galGrid && C.gallery && C.gallery.length) {
@@ -1351,5 +1469,6 @@ footer::before{content:"";position:absolute;top:0;left:0;right:0;height:5px;
   });
 })();
 </script>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a68325258a1845ec',t:'MTc5Njk3ODAxMw=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a68325258a1845ec',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>

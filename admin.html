@@ -117,7 +117,7 @@ textarea.mini{min-height:70px;}
       </div>
       <div class="field"><label>② रेपो का नाम (owner/repo)</label>
         <input id="ghRepo" type="text" placeholder="jaise: govindji/gaushala">
-        <div class="hint">GitHub रेपो के लिंक में github.com/ के बाद जो हो</div>
+        <div class="hint">जैसे: amitkhewra09-collab/gaushala — पूरा लिंक भी पेस्ट कर सकते हैं, अपने आप ठीक हो जाएगा</div>
       </div>
       <div class="field"><label>③ ब्रांच का नाम</label>
         <input id="ghBranch" type="text" placeholder="main">
@@ -227,6 +227,36 @@ textarea.mini{min-height:70px;}
       </div>
     </div>
 
+    <!-- दैनिक अपडेट -->
+    <div class="card">
+      <h2>📰 दैनिक अपडेट (रोज़ की खबर)</h2>
+      <div class="sub">यहाँ रोज़ाना संदेश/जानकारी लिखें और <b>“📢 अभी पोस्ट करें”</b> दबाएँ — वेबसाइट पर सबको दिखेगी और जितनी भी पुरानी हिस्ट्री हो, सब सुरक्षित रहेगी।</div>
+      <div class="grid">
+        <div class="field"><label>तारीख़</label><input id="u_date" type="date"></div>
+        <div class="field"><label>शीर्षक</label><input id="u_title" type="text" placeholder="जैसे: आज गोपाष्टमी उत्सव का आयोजन"></div>
+      </div>
+      <div class="field"><label>संदेश / जानकारी</label><textarea id="u_text" rows="4" placeholder="यहाँ लिखें… (एक से अधिक पंक्तियाँ चलेंगी)"></textarea></div>
+      <div class="grid">
+        <div class="field"><label>लिंक (वैकल्पिक)</label><input id="u_link" type="text" placeholder="https://... (इंस्टाग्राम पोस्ट आदि)"></div>
+        <div class="field"><label>लिंक का नाम</label><input id="u_linkLabel" type="text" placeholder="जैसे: पूरा देखें / इंस्टाग्राम पर देखें"></div>
+      </div>
+      <div class="field"><label>तस्वीर (वैकल्पिक — न दें तो डिफ़ॉल्ट तस्वीर दिखेगी)</label>
+        <div class="actions">
+          <span class="btn btn-ghost btn-small file-btn">📤 तस्वीर चुनें
+            <input type="file" accept="image/*" onchange="updPickImage(this.files[0])">
+          </span>
+          <span id="uImageName" style="font-size:.85rem;color:var(--muted);">कोई तस्वीर नहीं (डिफ़ॉल्ट तस्वीर दिखेगी)</span>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="btn btn-main" id="btnPost" onclick="postUpdate()">📢 अभी पोस्ट करें (लाइव)</button>
+        <button class="btn btn-ghost" id="btnCancelEdit" onclick="cancelEdit()" style="display:none;">✖ रद्द करें</button>
+      </div>
+      <h2 style="margin-top:26px;">🗂️ अपडेट हिस्ट्री</h2>
+      <div class="sub">जितनी पुरानी अपडेट हों — सब यहाँ सुरक्षित (✏️ से सुधारें, ✕ से हटाएँ)।</div>
+      <div id="updatesList"></div>
+    </div>
+
     <!-- जानकारी/संदेश -->
     <div class="card">
       <h2>✏️ वेबसाइट की जानकारी (टेक्स्ट)</h2>
@@ -333,18 +363,45 @@ async function putFile(path, base64Content, message, sha){
   });
 }
 
+function parseRepo(raw){
+  raw = String(raw || "").trim();
+  var m = raw.match(/github\.com\/([^\/\s]+)\/([^\/\s#?]+)/i);
+  if (m) return m[1] + "/" + m[2].replace(/\.git$/i, "");
+  return raw.replace(/\.git$/i, "").replace(/^https?:\/\/[^\/]*\//i, "").replace(/^\/+|\/+$/g, "");
+}
 async function connect(){
   var token = document.getElementById("ghToken").value.trim();
-  var repo = document.getElementById("ghRepo").value.trim().replace(/^https?:\/\/github\.com\//,"").replace(/\.git$/,"").replace(/\/$/,"");
+  var repo = parseRepo(document.getElementById("ghRepo").value);
   var branch = document.getElementById("ghBranch").value.trim() || "main";
-  if (!token || !repo || repo.indexOf("/") < 0) { toast("कृपया टोकन और owner/repo सही से भरें", true); return; }
+  if (!token || repo.indexOf("/") < 1) { toast("कृपया टोकन और रेपो (owner/repo) सही से भरें", true); return; }
+  document.getElementById("ghRepo").value = repo;
   gh = { token: token, repo: repo, branch: branch };
   var btn = document.getElementById("btnConnect");
   btn.disabled = true; btn.textContent = "जाँच रही है…";
   try {
-    await getFile("config.js");
+    try {
+      await ghFetch("https://api.github.com/repos/" + gh.repo);
+    } catch (e) {
+      var msg = e.message;
+      if (/नहीं मिली|Not Found/i.test(msg)) {
+        msg = "रेपो/टोकन ठीक नहीं मिले (" + gh.repo + ") — जाँचें: (1) रेपो का नाम सही है? (2) टोकन में यही रेपो चुना था? (3) टोकन में Contents: Read and write permission थी?";
+      }
+      throw new Error(msg);
+    }
+    var created = false;
+    try {
+      await getFile("config.js");
+    } catch (e2) {
+      applyConfig(window.SITE_CONFIG || {});
+      await putFile("config.js", toB64(buildConfig()), "admin: config.js बनाई गई (एडमिन पैनल से)");
+      created = true;
+    }
     localStorage.setItem("gaushalaGH", JSON.stringify(gh));
-    toast("✅ जुड़ गया! अब वेबसाइट अपडेट कर सकते हैं।");
+    if (created) {
+      toast("✅ रेपो मिली और config.js बना दी! अब index.html एवं images/ भी अपलोड करें।");
+    } else {
+      toast("✅ जुड़ गया! अब वेबसाइट अपडेट कर सकते हैं।");
+    }
     await boot();
   } catch (e) {
     gh = null;
@@ -363,8 +420,10 @@ function disconnect(){
 var data = {
   phone:"", contactPerson:"", whatsapp:"", address:"", mapQuery:"",
   socials:[], upiId:"", qrImage:"", stats:[], gallery:[],
-  mainImages:{}, texts:{}, sevas:[]
+  mainImages:{}, texts:{}, sevas:[], updates:[]
 };
+var editingIdx = -1;
+var pendingUpdImage = "";
 var dirty = false;
 function markDirty(){
   dirty = true;
@@ -406,6 +465,7 @@ function applyConfig(c){
     var el = document.getElementById("t_" + k);
     if (el) el.value = data.texts[k] || "";
   });
+  data.updates = (c.updates || []).map(function(u){ return {date:u.date||"",title:u.title||"",text:u.text||"",link:u.link||"",linkLabel:u.linkLabel||"",image:u.image||""}; });
   if (!data.socials.length) data.socials = [{id:"instagram",url:"",label:""}];
   if (!data.stats.length) data.stats = [{value:"",suffix:"+",label:""},{value:"",suffix:"+",label:""},{value:"",suffix:"+",label:""},{value:"",suffix:"+",label:""}];
   if (!data.gallery.length) data.gallery = [{img:"",cap:"",wide:false}];
@@ -449,7 +509,8 @@ var MAIN_SLOTS = [
 ];
 
 function renderAll(){
-  renderSocials(); renderStats(); renderMainImages(); renderGallery(); renderSevas(); qrPreview();
+  renderSocials(); renderStats(); renderMainImages(); renderGallery(); renderSevas(); renderUpdates(); qrPreview();
+  if (!document.getElementById("u_date").value) document.getElementById("u_date").value = new Date().toISOString().slice(0,10);
   document.querySelectorAll("input[data-k],textarea[data-k]").forEach(function(el){
     el.addEventListener("input", markDirty);
   });
@@ -630,7 +691,8 @@ function collect(){
       about1: document.getElementById("t_about1").value.trim(),
       about2: document.getElementById("t_about2").value.trim()
     },
-    sevas: data.sevas
+    sevas: data.sevas,
+    updates: data.updates
   };
 }
 function buildConfig(){
@@ -695,9 +757,109 @@ function buildConfig(){
   d.sevas.forEach(function(s,i){
     L.push('    { tag: "' + enc(s.tag) + '", title: "' + enc(s.title) + '", desc: "' + enc(s.desc) + '" }' + (i < d.sevas.length-1 ? "," : ""));
   });
+  L.push("  ],");
+  L.push("");
+  L.push("  /* ---------- 9. दैनिक अपडेट ---------- */");
+  L.push("  updates: [");
+  d.updates.forEach(function(u,i){
+    L.push("    {");
+    L.push('      date: "' + enc(u.date) + '",');
+    L.push('      title: "' + enc(u.title) + '",');
+    L.push('      text: "' + enc(u.text) + '",');
+    L.push('      link: "' + enc(u.link) + '",');
+    L.push('      linkLabel: "' + enc(u.linkLabel) + '",');
+    L.push('      image: "' + enc(u.image) + '"');
+    L.push("    }" + (i < d.updates.length-1 ? "," : ""));
+  });
   L.push("  ]");
   L.push("};");
   return L.join("\n");
+}
+
+/* ---------- दैनिक अपडेट ---------- */
+async function updPickImage(file){
+  if (!file) return;
+  var path = await uploadImageFile(file, "upd", false);
+  if (path) {
+    pendingUpdImage = path;
+    document.getElementById("uImageName").textContent = "✅ " + path;
+  }
+}
+function fmtUpdDate(iso){
+  try {
+    var d = new Date(String(iso || "") + "T00:00:00");
+    if (isNaN(d)) return esc(iso);
+    return d.toLocaleDateString("hi-IN", { day: "numeric", month: "long", year: "numeric" });
+  } catch (e) { return esc(iso); }
+}
+function renderUpdates(){
+  var box = document.getElementById("updatesList");
+  if (!box) return;
+  if (!data.updates.length) {
+    box.innerHTML = '<div class="sub" style="margin:8px 0;">अभी कोई अपडेट नहीं — ऊपर से पहली पोस्ट करें।</div>';
+    return;
+  }
+  box.innerHTML = data.updates.map(function(u,i){
+    return '<div class="row-item" style="grid-template-columns:110px 2.4fr 1.2fr auto;">'+
+      '<b style="color:#4E1A00;">'+fmtUpdDate(u.date)+'</b>'+
+      '<div><b>'+esc(u.title||"(बिना शीर्षक)")+'</b><div style="font-size:.82rem;color:#84634F;">'+esc(String(u.text||"").slice(0,90))+'</div></div>'+
+      '<div style="font-size:.78rem;color:#84634F;word-break:break-all;">'+esc(u.link||"")+'</div>'+
+      '<div style="display:flex;gap:6px;">'+
+        '<button class="btn btn-ghost btn-small" onclick="editUpdate('+i+')" title="संपादित करें">✏️</button>'+
+        '<button class="btn-del" onclick="delUpdate('+i+')" title="हटाएँ">✕</button>'+
+      '</div>'+
+    '</div>';
+  }).join("");
+}
+function resetUpdForm(){
+  editingIdx = -1;
+  pendingUpdImage = "";
+  ["u_title","u_text","u_link","u_linkLabel"].forEach(function(id){ document.getElementById(id).value = ""; });
+  document.getElementById("u_date").value = new Date().toISOString().slice(0,10);
+  document.getElementById("uImageName").textContent = "कोई तस्वीर नहीं (डिफ़ॉल्ट तस्वीर दिखेगी)";
+  document.getElementById("btnPost").textContent = "📢 अभी पोस्ट करें (लाइव)";
+  document.getElementById("btnCancelEdit").style.display = "none";
+}
+function editUpdate(i){
+  var u = data.updates[i];
+  if (!u) return;
+  editingIdx = i;
+  pendingUpdImage = "";
+  document.getElementById("u_date").value = u.date || "";
+  document.getElementById("u_title").value = u.title || "";
+  document.getElementById("u_text").value = u.text || "";
+  document.getElementById("u_link").value = u.link || "";
+  document.getElementById("u_linkLabel").value = u.linkLabel || "";
+  document.getElementById("uImageName").textContent = u.image ? ("वर्तमान: " + u.image + " — नई तस्वीर चुनें तो बदल जाएगी") : "कोई तस्वीर नहीं (डिफ़ॉल्ट तस्वीर दिखेगी)";
+  document.getElementById("btnPost").textContent = "💾 बदलाव सेव करें";
+  document.getElementById("btnCancelEdit").style.display = "inline-flex";
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+function cancelEdit(){ resetUpdForm(); toast("रद्द कर दिया"); }
+async function delUpdate(i){
+  if (!confirm("यह अपडेट हटाएँ?")) return;
+  data.updates.splice(i,1);
+  renderUpdates();
+  await saveToGitHub();
+}
+async function postUpdate(){
+  if (!gh) { toast("पहले GitHub जोड़ें", true); return; }
+  var date = document.getElementById("u_date").value || new Date().toISOString().slice(0,10);
+  var title = document.getElementById("u_title").value.trim();
+  var text = document.getElementById("u_text").value.trim();
+  var link = document.getElementById("u_link").value.trim();
+  var linkLabel = document.getElementById("u_linkLabel").value.trim();
+  if (!title && !text) { toast("कम से कम शीर्षक या संदेश लिखें", true); return; }
+  var prevImg = editingIdx >= 0 ? (data.updates[editingIdx].image || "") : "";
+  var item = { date: date, title: title, text: text, link: link, linkLabel: linkLabel, image: pendingUpdImage || prevImg || "" };
+  if (editingIdx >= 0) {
+    data.updates[editingIdx] = item;
+  } else {
+    data.updates.unshift(item);
+  }
+  renderUpdates();
+  await saveToGitHub();
+  resetUpdForm();
 }
 
 /* ---------- सेव (GitHub कमिट) ---------- */
@@ -751,6 +913,6 @@ if (gh) {
   applyConfig(window.SITE_CONFIG || {});
 }
 </script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6825ae46d313029',t:'MTc5Njk2OTcyOA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6825ae46d313029',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
-</body>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a683254b597d45ec',t:'MTc5Njk3ODAxOQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a683254b597d45ec',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
