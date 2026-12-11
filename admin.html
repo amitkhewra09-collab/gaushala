@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>एडमिन पैनल | श्री राम गौशाला खेवड़ा</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23FF6F00'/%3E%3Ccircle cx='32' cy='32' r='25' fill='%23FFFDF7'/%3E%3Ctext x='32' y='44' font-size='34' text-anchor='middle' fill='%234E1A00' font-family='serif'%3Eॐ%3C/text%3E%3C/svg%3E">
+<style>
+:root{
+  --saffron:#FF6F00;--gold:#FFB300;--cream:#FFFDF7;--cream-2:#FFF4E0;--maroon:#4E1A00;
+  --text:#3E2723;--muted:#84634F;--border:#F0D9B5;--green:#2E7D32;--red:#C62828;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Noto Sans Devanagari','Nirmala UI','Mangal','Segoe UI',sans-serif;background:var(--cream-2);color:var(--text);line-height:1.7;padding-bottom:96px;}
+.top{background:linear-gradient(135deg,var(--maroon),#7A2E00);color:#FFE9C4;padding:22px 0;}
+.top .inner{width:min(1080px,92%);margin-inline:auto;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;}
+.top h1{color:#FFE9C4;font-size:1.65rem;display:flex;align-items:center;gap:12px;}
+.top p{color:#FFD9B0;font-size:.92rem;}
+.status-chip{display:inline-flex;align-items:center;gap:8px;padding:8px 18px;border-radius:999px;font-size:.86rem;font-weight:700;}
+.status-chip.on{background:rgba(102,187,106,.22);border:1px solid rgba(129,199,132,.6);color:#C8E6C9;}
+.status-chip.off{background:rgba(239,83,80,.18);border:1px solid rgba(239,83,80,.5);color:#FFCDD2;}
+.wrap{width:min(1080px,92%);margin:30px auto 60px;}
+.card{background:#fff;border:1.5px solid var(--border);border-radius:20px;padding:26px 28px;margin-bottom:22px;box-shadow:0 10px 28px rgba(78,26,0,.08);}
+.card h2{font-size:1.3rem;color:var(--maroon);margin-bottom:4px;display:flex;align-items:center;gap:11px;}
+.card .sub{color:var(--muted);font-size:.92rem;margin-bottom:18px;}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:15px;}
+.field{margin-bottom:14px;}
+.field label{display:block;font-size:.88rem;font-weight:700;color:var(--maroon);margin-bottom:5px;}
+.field input,.field textarea,.field select{width:100%;padding:12px 15px;border-radius:12px;border:1.6px solid var(--border);
+  font-family:inherit;font-size:.96rem;background:var(--cream);outline:none;transition:.25s;}
+.field input:focus,.field textarea:focus{border-color:var(--saffron);box-shadow:0 0 0 4px rgba(255,111,0,.14);}
+.field .hint{font-size:.8rem;color:var(--muted);margin-top:4px;}
+.row-item{display:grid;grid-template-columns:1fr 2fr 2fr auto;gap:10px;align-items:center;background:var(--cream-2);
+  border:1px solid var(--border);border-radius:14px;padding:12px;margin-bottom:10px;}
+.row-item.gal{grid-template-columns:64px 2fr 3fr auto auto;}
+.row-item.stat{grid-template-columns:1fr 1fr 2fr auto;}
+.row-item input,.row-item select{padding:10px 12px;border-radius:10px;border:1.5px solid var(--border);font-family:inherit;font-size:.92rem;}
+.chk{display:flex;align-items:center;gap:7px;font-size:.86rem;font-weight:600;color:var(--maroon-2);white-space:nowrap;}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:13px 26px;border-radius:999px;
+  border:none;cursor:pointer;font-family:inherit;font-size:.98rem;font-weight:700;transition:.25s;}
+.btn:disabled{opacity:.55;cursor:not-allowed;transform:none!important;}
+.btn-main{background:linear-gradient(135deg,var(--saffron),var(--gold));color:#fff;box-shadow:0 10px 24px rgba(255,111,0,.32);}
+.btn-main:hover:not(:disabled){transform:translateY(-2px);}
+.btn-ghost{background:#fff;color:var(--maroon);border:2px solid var(--maroon);}
+.btn-ghost:hover:not(:disabled){background:var(--maroon);color:#fff;}
+.btn-green{background:var(--green);color:#fff;}
+.btn-green:hover:not(:disabled){transform:translateY(-2px);}
+.btn-red{background:var(--red);color:#fff;}
+.btn-small{padding:8px 16px;font-size:.85rem;}
+.btn-del{background:#FDECEA;color:var(--red);border:1.5px solid #F5C6C2;padding:8px 14px;border-radius:10px;cursor:pointer;font-family:inherit;font-weight:700;}
+.btn-del:hover{background:var(--red);color:#fff;}
+.actions{display:flex;flex-wrap:wrap;gap:13px;margin-top:6px;}
+.tip{background:var(--cream-2);border:1px dashed var(--gold);border-radius:12px;padding:11px 16px;font-size:.88rem;color:#6D4C2E;}
+.warn{background:#FFF3E0;border:1px solid #FFCC80;border-radius:12px;padding:11px 16px;font-size:.88rem;color:#8D4E00;}
+.save-bar{position:fixed;left:0;right:0;bottom:0;z-index:90;background:rgba(78,26,0,.97);backdrop-filter:blur(8px);
+  padding:14px 0;box-shadow:0 -10px 30px rgba(0,0,0,.25);}
+.save-bar .inner{width:min(1080px,92%);margin-inline:auto;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;}
+.save-bar .st{color:#FFE9C4;font-size:.92rem;display:flex;align-items:center;gap:9px;}
+.dot{width:10px;height:10px;border-radius:50%;background:#8D6E63;}
+.dot.dirty{background:#FFB300;box-shadow:0 0 10px rgba(255,179,0,.8);}
+.dot.saved{background:#66BB6A;}
+.toast{position:fixed;bottom:96px;left:50%;transform:translateX(-50%) translateY(60px);opacity:0;background:var(--green);color:#fff;
+  padding:13px 26px;border-radius:999px;font-weight:700;box-shadow:0 14px 34px rgba(0,0,0,.25);transition:.35s;z-index:99;max-width:88vw;text-align:center;}
+.toast.show{transform:translateX(-50%) translateY(0);opacity:1;}
+.toast.err{background:var(--red);}
+.thumb{width:64px;height:64px;border-radius:12px;object-fit:cover;border:2px solid var(--border);background:#fff;}
+.main-img-row{display:grid;grid-template-columns:110px 1fr auto;gap:16px;align-items:center;background:var(--cream-2);
+  border:1px solid var(--border);border-radius:16px;padding:14px 18px;margin-bottom:12px;}
+.main-img-row img{width:110px;height:82px;object-fit:cover;border-radius:12px;border:2px solid var(--border);}
+.main-img-row .mi-name{font-weight:700;color:var(--maroon);}
+.main-img-row .mi-path{font-size:.8rem;color:var(--muted);word-break:break-all;}
+.qr-prev{width:130px;height:130px;border:2px dashed var(--gold);border-radius:14px;display:flex;align-items:center;justify-content:center;
+  overflow:hidden;background:#fff;font-size:.76rem;color:var(--muted);text-align:center;padding:8px;}
+.qr-prev img{width:100%;height:100%;object-fit:contain;}
+.qr-line{display:flex;gap:18px;align-items:center;flex-wrap:wrap;}
+.file-btn{position:relative;overflow:hidden;display:inline-flex;}
+.file-btn input{position:absolute;inset:0;opacity:0;cursor:pointer;}
+details{margin-top:12px;}
+details summary{cursor:pointer;font-weight:700;color:var(--maroon);font-size:.95rem;}
+details ol{margin:10px 0 4px 22px;font-size:.9rem;color:#5D4037;}
+details li{margin-bottom:5px;}
+.seva-row{display:grid;grid-template-columns:1fr 1.4fr 3fr;gap:10px;background:var(--cream-2);border:1px solid var(--border);
+  border-radius:14px;padding:12px;margin-bottom:10px;}
+.seva-row input{padding:10px 12px;border-radius:10px;border:1.5px solid var(--border);font-family:inherit;font-size:.92rem;}
+textarea.mini{min-height:70px;}
+.uploading{opacity:.5;pointer-events:none;}
+@media (max-width:760px){
+  .grid{grid-template-columns:1fr;}
+  .row-item,.row-item.gal,.row-item.stat,.seva-row{grid-template-columns:1fr;}
+  .main-img-row{grid-template-columns:1fr;}
+  .top h1{font-size:1.3rem;}
+}
+</style>
+</head>
+<body>
+
+<div class="top">
+  <div class="inner">
+    <div>
+      <h1>🛠️ एडमिन पैनल — श्री राम गौशाला खेवड़ा</h1>
+      <p>लाइव वेबसाइट में तस्वीरें और जानकारी सीधे अपडेट करें — बस एक बार GitHub जोड़ें!</p>
+    </div>
+    <div class="status-chip off" id="statusChip">● अभी जुड़ा नहीं</div>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <!-- ===== GitHub कनेक्शन ===== -->
+  <div class="card" id="setupCard">
+    <h2>🔗 GitHub जोड़ें (सिर्फ़ एक बार)</h2>
+    <div class="sub">नीचे 3 चीज़ें भरें — उसके बाद कभी भी, कहीं से भी वेबसाइट अपडेट कर सकते हैं।</div>
+    <div class="grid">
+      <div class="field"><label>① GitHub Token (गुप्त कुंजी)</label>
+        <input id="ghToken" type="password" placeholder="ghp_... या github_pat_...">
+        <div class="hint">नीचे दिए गाइड से 2 मिनट में बनाएँ। यह सिर्फ़ आपके ब्राउज़र में सुरक्षित रहता है।</div>
+      </div>
+      <div class="field"><label>② रेपो का नाम (owner/repo)</label>
+        <input id="ghRepo" type="text" placeholder="jaise: govindji/gaushala">
+        <div class="hint">GitHub रेपो के लिंक में github.com/ के बाद जो हो</div>
+      </div>
+      <div class="field"><label>③ ब्रांच का नाम</label>
+        <input id="ghBranch" type="text" placeholder="main">
+        <div class="hint">ज़्यादातर मामलों में: main</div>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="btn btn-main" id="btnConnect" onclick="connect()">🔗 जोड़ें और शुरू करें</button>
+      <a class="btn btn-ghost" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">🔑 टोकन बनाएँ</a>
+    </div>
+    <div class="warn" style="margin-top:14px;">⚠️ <b>सुरक्षा:</b> टोकन किसी के साथ साझा न करें। टोकन बनाते समय "Repository access: Only select repositories" में सिर्फ़ अपना गौशाला रेपो चुनें और Permissions में <b>Contents: Read and write</b> रखें — बस!</div>
+    <details>
+      <summary>📖 टोकन कैसे बनाएँ — चरण-दर-चरण</summary>
+      <ol>
+        <li>github.com पर लॉगिन करें → ऊपर दाएँ अपनी फ़ोटो → <b>Settings</b></li>
+        <li>बाएँ मेन्यू के बिल्कुल नीचे → <b>Developer settings</b></li>
+        <li><b>Personal access tokens → Fine-grained tokens</b> → <b>Generate new token</b></li>
+        <li>"Token name" में लिखें: gaushala-website</li>
+        <li>"Expiration" में <b>No expiration</b> चुनें (या 1 वर्ष)</li>
+        <li>"Repository access" → <b>Only select repositories</b> → अपना गौशाला रेपो चुनें</li>
+        <li>"Permissions" → Repository permissions → <b>Contents</b> → <b>Read and write</b> चुनें</li>
+        <li><b>Generate token</b> दबाएँ → जो कुंजी (token) मिले उसे कॉपी करके ऊपर पेस्ट करें</li>
+      </ol>
+      <div class="tip">💡 ध्यान दें: टोकन सिर्फ़ एक बार दिखता है — कहीं सुरक्षित लिख लें।</div>
+    </details>
+  </div>
+
+  <!-- ===== जुड़ने के बाद दिखने वाला भाग ===== -->
+  <div id="app" style="display:none;">
+
+    <div class="card">
+      <h2>✅ जुड़ा हुआ है!</h2>
+      <div class="sub" id="connInfo">—</div>
+      <div class="actions">
+        <a class="btn btn-green" id="siteLink" href="#" target="_blank" rel="noopener">🌐 वेबसाइट देखें</a>
+        <a class="btn btn-ghost" id="repoLink" href="#" target="_blank" rel="noopener">📂 GitHub रेपो</a>
+        <button class="btn btn-ghost" onclick="reloadConfig()">🔄 सेटिंग्स रीलोड करें</button>
+        <button class="btn btn-red" onclick="disconnect()">✖ कनेक्शन हटाएँ</button>
+      </div>
+    </div>
+
+    <!-- संपर्क -->
+    <div class="card">
+      <h2>📞 संपर्क जानकारी</h2>
+      <div class="sub">फ़ोन, व्हाट्सएप, पता एवं Google Map — पूरी वेबसाइट पर अपने आप अपडेट होंगे।</div>
+      <div class="grid">
+        <div class="field"><label>रेस्क्यू हेल्पलाइन / फ़ोन (10 अंक)</label><input id="phone" type="tel" data-k></div>
+        <div class="field"><label>संपर्क व्यक्ति का नाम</label><input id="contactPerson" type="text" data-k></div>
+        <div class="field"><label>व्हाट्सएप (91 + 10 अंक)</label><input id="whatsapp" type="tel" data-k><div class="hint">भारतीय नंबर: 91 लगाकर 12 अंक</div></div>
+        <div class="field"><label>Google Map खोज / पिन</label><input id="mapQuery" type="text" data-k><div class="hint">Maps → Share → link में q= के बाद का हिस्सा, या "अक्षांश, देशांतर"</div></div>
+      </div>
+      <div class="field"><label>गौशाला का पता (हर पंक्ति नीचे आएगी)</label><textarea id="address" rows="3" data-k></textarea></div>
+    </div>
+
+    <!-- सोशल -->
+    <div class="card">
+      <h2>🌐 सोशल मीडिया लिंक</h2>
+      <div class="sub">URL खाली छोड़ने पर वह प्लेटफ़ॉर्म वेबसाइट से अपने आप छिप जाएगा।</div>
+      <div id="socialList"></div>
+      <button class="btn btn-ghost btn-small" onclick="addSocial()">+ नया सोशल लिंक जोड़ें</button>
+    </div>
+
+    <!-- QR -->
+    <div class="card">
+      <h2>🔳 UPI QR एवं योगदान</h2>
+      <div class="sub">QR तस्वीर सीधे यहाँ से अपलोड करें — वेबसाइट पर तुरंत दिख जाएगी।</div>
+      <div class="qr-line">
+        <div class="qr-prev" id="qrPrev">QR प्रीव्यू</div>
+        <div style="flex:1;min-width:250px;">
+          <div class="actions" style="margin-bottom:12px;">
+            <span class="btn btn-main file-btn">📤 QR तस्वीर अपलोड करें
+              <input type="file" accept="image/*" onchange="uploadQR(this.files[0])">
+            </span>
+          </div>
+          <div class="field"><label>QR तस्वीर का रास्ता (अपलोड से अपने आप भरता है)</label>
+            <input id="qrImage" type="text" placeholder="images/qr-....png" data-k oninput="qrPreview()"></div>
+          <div class="field"><label>UPI ID</label><input id="upiId" type="text" placeholder="jaise: shriramgaushala@upi" data-k></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- आँकड़े -->
+    <div class="card">
+      <h2>📊 प्रभाव के आँकड़े</h2>
+      <div class="sub">वेबसाइट पर चलते-फिरते आँकड़े। जैसे: 250+, 1500 किग्रा…</div>
+      <div id="statsList"></div>
+      <button class="btn btn-ghost btn-small" onclick="addStat()">+ आँकड़ा जोड़ें</button>
+    </div>
+
+    <!-- मुख्य तस्वीरें -->
+    <div class="card">
+      <h2>🖼️ मुख्य तस्वीरें बदलें</h2>
+      <div class="sub">हर तस्वीर सीधे यहाँ से बदलें — पुरानी वाली अपने आप बदल जाएगी।</div>
+      <div id="mainImagesList"></div>
+    </div>
+
+    <!-- गैलरी -->
+    <div class="card">
+      <h2>📸 गैलरी — तस्वीरें</h2>
+      <div class="sub">नई तस्वीर जोड़ें, कैप्शन लिखें, चौड़ी (wide) करें या हटाएँ।</div>
+      <div id="galleryList"></div>
+      <div class="actions">
+        <span class="btn btn-main file-btn">📤 नई तस्वीर अपलोड करें
+          <input type="file" accept="image/*" multiple onchange="uploadGalleryNew(this.files)">
+        </span>
+        <button class="btn btn-ghost btn-small" onclick="addGallery()">+ खाली पंक्ति जोड़ें</button>
+      </div>
+    </div>
+
+    <!-- जानकारी/संदेश -->
+    <div class="card">
+      <h2>✏️ वेबसाइट की जानकारी (टेक्स्ट)</h2>
+      <div class="sub">मुख्य पृष्ठ के संदेश एवं सेवा कार्ड — जो लिखेंगे वही वेबसाइट पर दिखेगा।</div>
+      <div class="field"><label>हीरो — मुख्य संदेश (श्लोक के नीचे)</label><textarea id="t_heroDesc" rows="2" class="mini" data-k></textarea></div>
+      <div class="field"><label>हमारे बारे में — पहली पंक्ति (मोटा लेख)</label><textarea id="t_aboutLead" rows="2" class="mini" data-k></textarea></div>
+      <div class="field"><label>हमारे बारे में — अनुच्छेद 1</label><textarea id="t_about1" rows="3" data-k></textarea></div>
+      <div class="field"><label>हमारे बारे में — अनुच्छेद 2</label><textarea id="t_about2" rows="3" data-k></textarea></div>
+      <h2 style="margin-top:22px;">🙏 सेवा कार्ड</h2>
+      <div class="sub">4 कार्ड के छोटे टैग, शीर्षक और विवरण।</div>
+      <div id="sevaList"></div>
+    </div>
+
+    <!-- निर्यात -->
+    <div class="card">
+      <h2>💾 विकल्प / बैकअप</h2>
+      <div class="sub">चाहें तो config.js डाउनलोड करके खुद भी GitHub पर रख सकते हैं।</div>
+      <div class="actions">
+        <button class="btn btn-ghost" onclick="downloadConfig()">⬇️ config.js डाउनलोड करें</button>
+        <button class="btn btn-ghost" onclick="showPreview()">👀 config.js प्रीव्यू देखें</button>
+      </div>
+      <div style="background:#2A0C00;border-radius:16px;padding:16px;margin-top:14px;display:none;" id="previewBox">
+        <pre id="previewPre" style="color:#FFD54F;font-size:.76rem;white-space:pre-wrap;word-break:break-all;max-height:320px;overflow:auto;font-family:Consolas,monospace;line-height:1.6;"></pre>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Save Bar -->
+<div class="save-bar" id="saveBar" style="display:none;">
+  <div class="inner">
+    <div class="st"><span class="dot" id="dirtyDot"></span><span id="dirtyText">सब सेव है ✅</span></div>
+    <div class="actions" style="margin:0;">
+      <button class="btn btn-main" id="btnSave" onclick="saveToGitHub()">💾 सेव करें (लाइव वेबसाइट पर)</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="config.js"></script>
+<script>
+/* ============================================================
+   श्री राम गौशाला खेवड़ा — एडमिन पैनल (GitHub-connected CMS)
+   ============================================================ */
+
+/* ---------- toast ---------- */
+function toast(msg, isErr){
+  var t = document.getElementById("toast");
+  t.textContent = msg;
+  t.className = "toast show" + (isErr ? " err" : "");
+  clearTimeout(t._t);
+  t._t = setTimeout(function(){ t.className = "toast"; }, 3800);
+}
+function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(m){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]; }); }
+function enc(s){ return String(s == null ? "" : s).replace(/\\/g,"\\\\").replace(/"/g,'\\"').replace(/\n/g,"\\n").replace(/\r/g,""); }
+function toB64(text){ return btoa(unescape(encodeURIComponent(text))); }
+function fromB64(b64){ return decodeURIComponent(escape(atob(b64.replace(/\n/g,"")))); }
+
+/* ---------- GitHub कनेक्शन ---------- */
+var gh = null;
+try { gh = JSON.parse(localStorage.getItem("gaushalaGH") || "null"); } catch(e){}
+
+function setChip(){
+  var chip = document.getElementById("statusChip");
+  if (gh && gh.token) {
+    chip.className = "status-chip on";
+    chip.textContent = "● " + gh.repo + " (" + gh.branch + ")";
+  } else {
+    chip.className = "status-chip off";
+    chip.textContent = "● अभी जुड़ा नहीं";
+  }
+}
+
+async function ghFetch(url, opts){
+  opts = opts || {};
+  opts.headers = Object.assign({
+    "Authorization": "Bearer " + gh.token,
+    "Accept": "application/vnd.github+json"
+  }, opts.headers || {});
+  var res = await fetch(url, opts);
+  var json = null;
+  try { json = await res.json(); } catch(e){}
+  if (!res.ok) {
+    var msg = (json && json.message) ? json.message : ("HTTP " + res.status);
+    if (res.status === 401) msg = "टोकन ग़लत है या समाप्त हो गया — नया टोकन बनाएँ।";
+    if (res.status === 404) msg = "रेपो/फ़ाइल नहीं मिली — रेपो का नाम (owner/repo) जाँचें।";
+    if (res.status === 403) msg = "अनुमति नहीं — टोकन में Contents: Read and write चाहिए।";
+    throw new Error(msg);
+  }
+  return json;
+}
+async function getFile(path){
+  return await ghFetch("https://api.github.com/repos/" + gh.repo + "/contents/" + path + "?ref=" + encodeURIComponent(gh.branch));
+}
+async function putFile(path, base64Content, message, sha){
+  var body = { message: message, content: base64Content, branch: gh.branch };
+  if (sha) body.sha = sha;
+  return await ghFetch("https://api.github.com/repos/" + gh.repo + "/contents/" + path, {
+    method: "PUT",
+    body: JSON.stringify(body)
+  });
+}
+
+async function connect(){
+  var token = document.getElementById("ghToken").value.trim();
+  var repo = document.getElementById("ghRepo").value.trim().replace(/^https?:\/\/github\.com\//,"").replace(/\.git$/,"").replace(/\/$/,"");
+  var branch = document.getElementById("ghBranch").value.trim() || "main";
+  if (!token || !repo || repo.indexOf("/") < 0) { toast("कृपया टोकन और owner/repo सही से भरें", true); return; }
+  gh = { token: token, repo: repo, branch: branch };
+  var btn = document.getElementById("btnConnect");
+  btn.disabled = true; btn.textContent = "जाँच रही है…";
+  try {
+    await getFile("config.js");
+    localStorage.setItem("gaushalaGH", JSON.stringify(gh));
+    toast("✅ जुड़ गया! अब वेबसाइट अपडेट कर सकते हैं।");
+    await boot();
+  } catch (e) {
+    gh = null;
+    toast("❌ " + e.message, true);
+  }
+  btn.disabled = false; btn.textContent = "🔗 जोड़ें और शुरू करें";
+}
+function disconnect(){
+  if (!confirm("GitHub कनेक्शन हटाएँ?")) return;
+  localStorage.removeItem("gaushalaGH");
+  gh = null;
+  location.reload();
+}
+
+/* ---------- डेटा ---------- */
+var data = {
+  phone:"", contactPerson:"", whatsapp:"", address:"", mapQuery:"",
+  socials:[], upiId:"", qrImage:"", stats:[], gallery:[],
+  mainImages:{}, texts:{}, sevas:[]
+};
+var dirty = false;
+function markDirty(){
+  dirty = true;
+  var d = document.getElementById("dirtyDot");
+  d.className = "dot dirty";
+  document.getElementById("dirtyText").textContent = "असेव बदलाव हैं — सेव करें";
+}
+function markClean(){
+  dirty = false;
+  var d = document.getElementById("dirtyDot");
+  d.className = "dot saved";
+  document.getElementById("dirtyText").textContent = "सब सेव है ✅";
+}
+
+function parseConfig(text){
+  try {
+    var w = {};
+    new Function("window", text)(w);
+    return w.SITE_CONFIG || null;
+  } catch (e) {
+    throw new Error("config.js पढ़ने में त्रुटि: " + e.message);
+  }
+}
+function applyConfig(c){
+  ["phone","contactPerson","whatsapp","address","mapQuery","upiId","qrImage"].forEach(function(k){
+    data[k] = c[k] || "";
+    var el = document.getElementById(k);
+    if (el) el.value = data[k];
+  });
+  data.socials = (c.socials || []).map(function(s){ return {id:s.id||"instagram", url:s.url||"", label:s.label||""}; });
+  data.stats = (c.stats || []).map(function(s){ return {value:s.value||"", suffix:s.suffix||"", label:s.label||""}; });
+  data.gallery = (c.gallery || []).map(function(g){ return {img:g.img||"", cap:g.cap||"", wide:!!g.wide}; });
+  data.mainImages = Object.assign({hero:"",gaushala:"",poshan:"",upchar:"",gopashtami:"",rescue:""}, c.mainImages || {});
+  data.texts = Object.assign({heroDesc:"",aboutLead:"",about1:"",about2:""}, c.texts || {});
+  data.sevas = (c.sevas && c.sevas.length) ? c.sevas.map(function(s){ return {tag:s.tag||"",title:s.title||"",desc:s.desc||""}; }) : [
+    {tag:"",title:"",desc:""},{tag:"",title:"",desc:""},{tag:"",title:"",desc:""},{tag:"",title:"",desc:""}
+  ];
+  ["heroDesc","aboutLead","about1","about2"].forEach(function(k){
+    var el = document.getElementById("t_" + k);
+    if (el) el.value = data.texts[k] || "";
+  });
+  if (!data.socials.length) data.socials = [{id:"instagram",url:"",label:""}];
+  if (!data.stats.length) data.stats = [{value:"",suffix:"+",label:""},{value:"",suffix:"+",label:""},{value:"",suffix:"+",label:""},{value:"",suffix:"+",label:""}];
+  if (!data.gallery.length) data.gallery = [{img:"",cap:"",wide:false}];
+}
+
+async function boot(){
+  setChip();
+  if (!gh) return;
+  try {
+    var f = await getFile("config.js");
+    var c = parseConfig(fromB64(f.content));
+    if (!c) throw new Error("config.js में जानकारी नहीं मिली।");
+    applyConfig(c);
+  } catch (e) {
+    toast("⚠️ config.js लोड नहीं हुई: " + e.message + " — डिफ़ॉल्ट से शुरू कर रहे हैं।", true);
+    applyConfig(window.SITE_CONFIG || {});
+  }
+  document.getElementById("app").style.display = "block";
+  document.getElementById("saveBar").style.display = "block";
+  document.getElementById("setupCard").style.display = "none";
+  document.getElementById("connInfo").textContent =
+    "रेपो: " + gh.repo + " • ब्रांच: " + gh.branch + " • बदलाव सेव करते ही वेबसाइट 1-2 मिनट में अपडेट हो जाएगी।";
+  var owner = gh.repo.split("/")[0];
+  document.getElementById("siteLink").href = "https://" + owner + ".github.io/" + gh.repo.split("/")[1] + "/";
+  document.getElementById("repoLink").href = "https://github.com/" + gh.repo;
+  renderAll();
+  markClean();
+}
+function reloadConfig(){ boot().then(function(){ toast("🔄 रीलोड हो गया"); }); }
+
+/* ---------- रेंडर ---------- */
+var SOCIAL_IDS = ["instagram","facebook","youtube","twitter","telegram","whatsapp"];
+var SOCIAL_NAMES = {instagram:"इंस्टाग्राम",facebook:"फ़ेसबुक",youtube:"यूट्यूब",twitter:"ट्विटर (X)",telegram:"टेलीग्राम",whatsapp:"व्हाट्सएप"};
+var MAIN_SLOTS = [
+  {key:"hero",       label:"हीरो बैनर (ऊपर — गौ माता)"},
+  {key:"gaushala",   label:"हमारे बारे में — गौशाला परिसर"},
+  {key:"upchar",     label:"सेवा कार्ड — गौ चिकित्सालय"},
+  {key:"poshan",     label:"सेवा कार्ड — पोषण / हरा चारा"},
+  {key:"rescue",     label:"सेवा कार्ड — गौ एम्बुलेंस / रेस्क्यू"},
+  {key:"gopashtami", label:"सेवा कार्ड — गौ रक्षा अभियान / उत्सव"}
+];
+
+function renderAll(){
+  renderSocials(); renderStats(); renderMainImages(); renderGallery(); renderSevas(); qrPreview();
+  document.querySelectorAll("input[data-k],textarea[data-k]").forEach(function(el){
+    el.addEventListener("input", markDirty);
+  });
+}
+
+function renderSocials(){
+  document.getElementById("socialList").innerHTML = data.socials.map(function(s,i){
+    return '<div class="row-item">'+
+      '<select onchange="data.socials['+i+'].id=this.value;markDirty()">'+
+        SOCIAL_IDS.map(function(id){return '<option value="'+id+'"'+(s.id===id?" selected":"")+'>'+SOCIAL_NAMES[id]+'</option>';}).join("")+
+      '</select>'+
+      '<input type="text" placeholder="पूरा लिंक (URL)" value="'+esc(s.url)+'" oninput="data.socials['+i+'].url=this.value;markDirty()">'+
+      '<input type="text" placeholder="दिखने वाला नाम (जैसे @handle)" value="'+esc(s.label)+'" oninput="data.socials['+i+'].label=this.value;markDirty()">'+
+      '<button class="btn-del" onclick="data.socials.splice('+i+',1);renderSocials();markDirty()">हटाएँ</button>'+
+    '</div>';
+  }).join("");
+}
+function addSocial(){
+  if (data.socials.length >= SOCIAL_IDS.length){ toast("सभी प्लेटफ़ॉर्म जुड़ चुके हैं"); return; }
+  data.socials.push({id:"facebook",url:"",label:""}); renderSocials(); markDirty();
+}
+
+function renderStats(){
+  document.getElementById("statsList").innerHTML = data.stats.map(function(s,i){
+    return '<div class="row-item stat">'+
+      '<input type="number" placeholder="संख्या" value="'+esc(s.value)+'" oninput="data.stats['+i+'].value=this.value;markDirty()">'+
+      '<input type="text" placeholder="प्रत्यय (+ / किग्रा)" value="'+esc(s.suffix)+'" oninput="data.stats['+i+'].suffix=this.value;markDirty()">'+
+      '<input type="text" placeholder="नाम" value="'+esc(s.label)+'" oninput="data.stats['+i+'].label=this.value;markDirty()">'+
+      '<button class="btn-del" onclick="data.stats.splice('+i+',1);renderStats();markDirty()">हटाएँ</button>'+
+    '</div>';
+  }).join("");
+}
+function addStat(){
+  data.stats.push({value:"",suffix:"+",label:""}); renderStats(); markDirty();
+}
+
+function renderMainImages(){
+  document.getElementById("mainImagesList").innerHTML = MAIN_SLOTS.map(function(slot){
+    var path = data.mainImages[slot.key] || "";
+    return '<div class="main-img-row" id="mi-'+slot.key+'">'+
+      '<img src="'+esc(path)+'" alt="'+esc(slot.label)+'" onerror="this.style.background=\'#FFE0B2\';this.removeAttribute(\'src\')">'+
+      '<div><div class="mi-name">'+esc(slot.label)+'</div><div class="mi-path">'+esc(path || "(कोई तस्वीर नहीं)")+'</div></div>'+
+      '<span class="btn btn-ghost btn-small file-btn">📤 बदलें'+
+        '<input type="file" accept="image/*" onchange="uploadMain(\''+slot.key+'\',this.files[0])">'+
+      '</span>'+
+    '</div>';
+  }).join("");
+}
+
+function renderGallery(){
+  document.getElementById("galleryList").innerHTML = data.gallery.map(function(g,i){
+    return '<div class="row-item gal">'+
+      '<img class="thumb" src="'+esc(g.img)+'" alt="" onerror="this.style.background=\'#FFE0B2\';this.removeAttribute(\'src\')">'+
+      '<input type="text" placeholder="images/xyz.jpg" value="'+esc(g.img)+'" oninput="data.gallery['+i+'].img=this.value;markDirty()">'+
+      '<input type="text" placeholder="तस्वीर का विवरण (कैप्शन)" value="'+esc(g.cap)+'" oninput="data.gallery['+i+'].cap=this.value;markDirty()">'+
+      '<label class="chk"><input type="checkbox" '+(g.wide?"checked":"")+' onchange="data.gallery['+i+'].wide=this.checked;markDirty()"> चौड़ी</label>'+
+      '<div style="display:flex;gap:6px;">'+
+        '<span class="btn btn-ghost btn-small file-btn" title="तस्वीर बदलें">📤'+
+          '<input type="file" accept="image/*" onchange="uploadGalleryReplace('+i+',this.files[0])">'+
+        '</span>'+
+        '<button class="btn-del" onclick="data.gallery.splice('+i+',1);renderGallery();markDirty()">✕</button>'+
+      '</div>'+
+    '</div>';
+  }).join("");
+}
+function addGallery(){
+  data.gallery.push({img:"",cap:"",wide:false}); renderGallery(); markDirty();
+}
+
+function renderSevas(){
+  document.getElementById("sevaList").innerHTML = data.sevas.map(function(s,i){
+    return '<div class="seva-row">'+
+      '<input type="text" placeholder="छोटा टैग" value="'+esc(s.tag)+'" oninput="data.sevas['+i+'].tag=this.value;markDirty()">'+
+      '<input type="text" placeholder="शीर्षक" value="'+esc(s.title)+'" oninput="data.sevas['+i+'].title=this.value;markDirty()">'+
+      '<textarea class="mini" placeholder="विवरण" oninput="data.sevas['+i+'].desc=this.value;markDirty()">'+esc(s.desc)+'</textarea>'+
+    '</div>';
+  }).join("");
+}
+
+function qrPreview(){
+  var v = document.getElementById("qrImage").value.trim();
+  var box = document.getElementById("qrPrev");
+  box.innerHTML = v ? '<img src="'+esc(v)+'" alt="QR" onerror="this.parentNode.textContent=\'तस्वीर नहीं मिली\'">' : "QR प्रीव्यू";
+}
+
+/* ---------- तस्वीर अपलोड (कंप्रेस + सीधे GitHub पर) ---------- */
+function compressImage(file, maxSide, quality, forcePng){
+  return new Promise(function(res, rej){
+    var img = new Image();
+    var url = URL.createObjectURL(file);
+    img.onload = function(){
+      var scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+      var w = Math.max(1, Math.round(img.width * scale));
+      var h = Math.max(1, Math.round(img.height * scale));
+      var canvas = document.createElement("canvas");
+      canvas.width = w; canvas.height = h;
+      canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+      URL.revokeObjectURL(url);
+      var keepPng = forcePng || (file.type === "image/png" && file.size < 400 * 1024);
+      res(canvas.toDataURL(keepPng ? "image/png" : "image/jpeg", quality));
+    };
+    img.onerror = function(){ URL.revokeObjectURL(url); rej(new Error("तस्वीर नहीं पढ़ सके")); };
+    img.src = url;
+  });
+}
+async function uploadImageFile(file, kind, forcePng){
+  if (!gh) { toast("पहले GitHub जोड़ें", true); return null; }
+  if (!file) return null;
+  toast("📤 तस्वीर अपलोड हो रही है…");
+  try {
+    var dataUrl = await compressImage(file, 1600, 0.85, forcePng);
+    var ext = dataUrl.indexOf("image/png") > -1 ? "png" : "jpg";
+    var path = "images/" + kind + "-" + Date.now() + "." + ext;
+    await putFile(path, dataUrl.split(",")[1], "admin: तस्वीर अपलोड — " + path);
+    toast("✅ तस्वीर अपलोड हो गई — अब “सेव करें” दबाएँ");
+    return path;
+  } catch (e) {
+    toast("❌ " + e.message, true);
+    return null;
+  }
+}
+
+async function uploadMain(key, file){
+  var path = await uploadImageFile(file, key, false);
+  if (path) {
+    data.mainImages[key] = path;
+    renderMainImages();
+    markDirty();
+  }
+}
+async function uploadQR(file){
+  var path = await uploadImageFile(file, "qr", true);
+  if (path) {
+    data.qrImage = path;
+    document.getElementById("qrImage").value = path;
+    qrPreview();
+    markDirty();
+  }
+}
+async function uploadGalleryReplace(i, file){
+  var path = await uploadImageFile(file, "gal", false);
+  if (path) {
+    data.gallery[i].img = path;
+    renderGallery();
+    markDirty();
+  }
+}
+async function uploadGalleryNew(files){
+  if (!files || !files.length) return;
+  for (var i = 0; i < files.length; i++) {
+    var path = await uploadImageFile(files[i], "gal", false);
+    if (path) {
+      data.gallery.push({ img: path, cap: "", wide: false });
+      renderGallery();
+      markDirty();
+    }
+  }
+  toast("तस्वीरें जुड़ गईं — कैप्शन लिखें और “सेव करें” दबाएँ");
+}
+
+/* ---------- collect + config.js बनाना ---------- */
+function collect(){
+  return {
+    phone: document.getElementById("phone").value.trim(),
+    contactPerson: document.getElementById("contactPerson").value.trim(),
+    whatsapp: document.getElementById("whatsapp").value.trim(),
+    address: document.getElementById("address").value.trim(),
+    mapQuery: document.getElementById("mapQuery").value.trim(),
+    upiId: document.getElementById("upiId").value.trim(),
+    qrImage: document.getElementById("qrImage").value.trim(),
+    socials: data.socials,
+    stats: data.stats,
+    gallery: data.gallery,
+    mainImages: data.mainImages,
+    texts: {
+      heroDesc: document.getElementById("t_heroDesc").value.trim(),
+      aboutLead: document.getElementById("t_aboutLead").value.trim(),
+      about1: document.getElementById("t_about1").value.trim(),
+      about2: document.getElementById("t_about2").value.trim()
+    },
+    sevas: data.sevas
+  };
+}
+function buildConfig(){
+  var d = collect();
+  var L = [];
+  L.push("/* ============================================================");
+  L.push("   श्री राम गौशाला खेवड़ा — वेबसाइट सेटिंग्स (config.js)");
+  L.push("   एडमिन पैनल से अपडेट किया गया: " + new Date().toLocaleString("hi-IN"));
+  L.push("   ============================================================ */");
+  L.push("");
+  L.push("window.SITE_CONFIG = {");
+  L.push("");
+  L.push("  /* ---------- 1. संपर्क जानकारी ---------- */");
+  L.push('  phone: "' + enc(d.phone) + '",');
+  L.push('  contactPerson: "' + enc(d.contactPerson) + '",');
+  L.push('  whatsapp: "' + enc(d.whatsapp) + '",');
+  L.push('  address: "' + enc(d.address) + '",');
+  L.push('  mapQuery: "' + enc(d.mapQuery) + '",');
+  L.push("");
+  L.push("  /* ---------- 2. सोशल मीडिया लिंक ---------- */");
+  L.push("  socials: [");
+  d.socials.forEach(function(s,i){
+    L.push('    { id: "' + enc(s.id) + '", url: "' + enc(s.url) + '", label: "' + enc(s.label) + '" }' + (i < d.socials.length-1 ? "," : ""));
+  });
+  L.push("  ],");
+  L.push("");
+  L.push("  /* ---------- 3. गौ सेवा सहयोग (UPI QR) ---------- */");
+  L.push('  upiId: "' + enc(d.upiId) + '",');
+  L.push('  qrImage: "' + enc(d.qrImage) + '",');
+  L.push("");
+  L.push("  /* ---------- 4. प्रभाव के आँकड़े ---------- */");
+  L.push("  stats: [");
+  d.stats.forEach(function(s,i){
+    L.push('    { value: ' + (parseInt(s.value,10)||0) + ', suffix: "' + enc(s.suffix) + '", label: "' + enc(s.label) + '" }' + (i < d.stats.length-1 ? "," : ""));
+  });
+  L.push("  ],");
+  L.push("");
+  L.push("  /* ---------- 5. गैलरी (तस्वीरें) ---------- */");
+  L.push("  gallery: [");
+  d.gallery.forEach(function(g,i){
+    L.push('    { img: "' + enc(g.img) + '", cap: "' + enc(g.cap) + '", wide: ' + (g.wide ? "true" : "false") + ' }' + (i < d.gallery.length-1 ? "," : ""));
+  });
+  L.push("  ],");
+  L.push("");
+  L.push("  /* ---------- 6. मुख्य तस्वीरें ---------- */");
+  L.push("  mainImages: {");
+  var keys = MAIN_SLOTS.map(function(s){ return s.key; });
+  keys.forEach(function(k,i){
+    L.push('    ' + k + ': "' + enc(d.mainImages[k] || "") + '"' + (i < keys.length-1 ? "," : ""));
+  });
+  L.push("  },");
+  L.push("");
+  L.push("  /* ---------- 7. वेबसाइट के संदेश (टेक्स्ट) ---------- */");
+  L.push("  texts: {");
+  ["heroDesc","aboutLead","about1","about2"].forEach(function(k,i){
+    L.push('    ' + k + ': "' + enc(d.texts[k] || "") + '"' + (i < 3 ? "," : ""));
+  });
+  L.push("  },");
+  L.push("");
+  L.push("  /* ---------- 8. सेवा कार्ड ---------- */");
+  L.push("  sevas: [");
+  d.sevas.forEach(function(s,i){
+    L.push('    { tag: "' + enc(s.tag) + '", title: "' + enc(s.title) + '", desc: "' + enc(s.desc) + '" }' + (i < d.sevas.length-1 ? "," : ""));
+  });
+  L.push("  ]");
+  L.push("};");
+  return L.join("\n");
+}
+
+/* ---------- सेव (GitHub कमिट) ---------- */
+async function saveToGitHub(){
+  if (!gh) { toast("पहले GitHub जोड़ें", true); return; }
+  var btn = document.getElementById("btnSave");
+  btn.disabled = true; btn.textContent = "सेव हो रहा है…";
+  try {
+    var text = buildConfig();
+    var sha = null;
+    try {
+      var f = await getFile("config.js");
+      sha = f.sha;
+    } catch (e) { /* नई फ़ाइल बनेगी */ }
+    await putFile("config.js", toB64(text), "admin: वेबसाइट सेटिंग्स अपडेट — " + new Date().toLocaleString("hi-IN"), sha);
+    markClean();
+    toast("✅ सेव हो गया! वेबसाइट 1-2 मिनट में अपडेट हो जाएगी 🎉");
+  } catch (e) {
+    toast("❌ सेव नहीं हुआ: " + e.message, true);
+  }
+  btn.disabled = false; btn.textContent = "💾 सेव करें (लाइव वेबसाइट पर)";
+}
+
+/* ---------- बैकअप ---------- */
+function downloadConfig(){
+  var blob = new Blob([buildConfig()], {type:"application/javascript"});
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "config.js";
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(function(){ URL.revokeObjectURL(a.href); }, 3000);
+  toast("config.js डाउनलोड हो गई");
+}
+function showPreview(){
+  document.getElementById("previewPre").textContent = buildConfig();
+  document.getElementById("previewBox").style.display = "block";
+}
+
+/* ---------- सुरक्षा ---------- */
+window.addEventListener("beforeunload", function(e){
+  if (dirty) { e.preventDefault(); e.returnValue = ""; }
+});
+
+/* ---------- शुरू ---------- */
+setChip();
+if (gh) {
+  document.getElementById("ghRepo").value = gh.repo || "";
+  document.getElementById("ghBranch").value = gh.branch || "main";
+  boot();
+} else {
+  applyConfig(window.SITE_CONFIG || {});
+}
+</script>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6825ae46d313029',t:'MTc5Njk2OTcyOA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6825ae46d313029',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
+</body>
+</html>
