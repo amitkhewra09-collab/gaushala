@@ -1,6 +1,6 @@
 /* ============================================================
    श्री राम गौशाला खेवड़ा — वेबसाइट सेटिंग्स (config.js)
-   एडमिन पैनल से अपडेट किया गया: 11/12/2026, 3:08:11 pm
+   एडमिन पैनल से अपडेट किया गया: 11/12/2026, 3:10:41 pm
    ============================================================ */
 
 window.SITE_CONFIG = {
@@ -15,8 +15,8 @@ window.SITE_CONFIG = {
   /* ---------- 2. सोशल मीडिया लिंक ---------- */
   socials: [
     { id: "instagram", url: "https://www.instagram.com/shri.ram.gaushala.hr.10/", label: "@shri.ram.gaushala.hr.10" },
-    { id: "facebook", url: "https://www.facebook.com/luka.antil/", label: "@FACEBOOK" },
-    { id: "youtube", url: "https://www.youtube.com/@LukaAntil", label: "https://www.youtube.com/@LukaAntil" },
+    { id: "facebook", url: "https://www.facebook.com/luka.antil", label: "@FACEBOOL" },
+    { id: "youtube", url: "https://www.youtube.com/@LukaAntil", label: "@YAUTUBE" },
     { id: "telegram", url: "", label: "" }
   ],
 
@@ -27,7 +27,9 @@ window.SITE_CONFIG = {
   /* ---------- 4. प्रभाव के आँकड़े ---------- */
   stats: [
     { value: 250, suffix: "+", label: "सेवार्थ गौवंश" },
-    { value: 1500, suffix: " किग्रा", label: "प्रतिदिन हरा चारा" }
+    { value: 1500, suffix: " किग्रा", label: "प्रतिदिन हरा चारा" },
+    { value: 1200, suffix: "+", label: "अब तक बचाई गई गायें" },
+    { value: 45000, suffix: "+", label: "इंस्टाग्राम गौ-भक्त परिवार" }
   ],
 
   /* ---------- 5. गैलरी (तस्वीरें) ---------- */
