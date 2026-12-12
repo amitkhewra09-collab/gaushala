@@ -1,6 +1,6 @@
 /* ============================================================
    श्री राम गौशाला खेवड़ा — वेबसाइट सेटिंग्स (config.js)
-   एडमिन पैनल से अपडेट किया गया: 12/12/2026, 7:28:09 am
+   एडमिन पैनल से अपडेट किया गया: 12/12/2026, 7:52:42 am
    ============================================================ */
 
 window.SITE_CONFIG = {
@@ -39,17 +39,18 @@ window.SITE_CONFIG = {
     { img: "images/upchar.jpg", cap: "घायल गौ माता का स्नेहपूर्ण उपचार", wide: false },
     { img: "images/gopashtami.jpg", cap: "गोपाष्टमी उत्सव — पूजन एवं सेवा", wide: false },
     { img: "images/hero-gaumata.jpg", cap: "गौ माता एवं बछड़ा — ममता का प्रतीक", wide: false },
-    { img: "images/gaushala.jpg", cap: "गौ सेवा के पुनीत क्षण • जय गौ माता", wide: true }
+    { img: "images/gaushala.jpg", cap: "गौ सेवा के पुनीत क्षण • जय गौ माता", wide: true },
+    { img: "images/gal-1797042096421.jpg", cap: "जय गौ माता।", wide: false }
   ],
 
   /* ---------- 6. मुख्य तस्वीरें ---------- */
   mainImages: {
     hero: "images/hero-gaumata.jpg",
-    gaushala: "images/gaushala.jpg",
+    gaushala: "images/gaushala-1797042063138.jpg",
     upchar: "images/upchar.jpg",
     poshan: "images/poshan.jpg",
     rescue: "images/hero-gaumata.jpg",
-    gopashtami: "images/gopashtami.jpg"
+    gopashtami: "images/gopashtami-1797042079412.jpg"
   },
 
   /* ---------- 7. वेबसाइट के संदेश (टेक्स्ट) ---------- */
