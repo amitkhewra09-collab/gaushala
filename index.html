@@ -482,9 +482,95 @@ footer::before{content:"";position:absolute;top:0;left:0;right:0;height:5px;
   .contact-form-card{padding:24px;}
   .qr-card{padding:24px;}
 }
+
+/* ==================== अपग्रेड लेयर (award polish) ==================== */
+html{scroll-behavior:smooth;}
+::selection{background:#FFB300;color:#4E1A00;}
+::-webkit-scrollbar{width:11px;}
+::-webkit-scrollbar-track{background:#FFF3E0;}
+::-webkit-scrollbar-thumb{background:linear-gradient(#FF6F00,#B34700);border-radius:8px;}
+.btn{position:relative;overflow:hidden;}
+.btn::after{content:"";position:absolute;top:0;left:-120%;width:60%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.5),transparent);transform:skewX(-20deg);transition:left .55s ease;pointer-events:none;}
+.btn:hover::after{left:130%;}
+.c-info-card,.seva-card,.tl-step,.gcard,.contact-form-card{transition:transform .35s ease,box-shadow .35s ease,border-color .35s ease;}
+.c-info-card:hover,.seva-card:hover,.tl-step:hover,.contact-form-card:hover{transform:translateY(-6px);box-shadow:0 22px 45px rgba(78,26,0,.15);border-color:#E8B44A;}
+.gcard:hover{transform:translateY(-4px);box-shadow:0 22px 45px rgba(78,26,0,.18);}
+.hero-glow{position:absolute;border-radius:50%;filter:blur(70px);opacity:.55;pointer-events:none;}
+.hero-glow.g1{width:420px;height:420px;background:radial-gradient(circle,rgba(255,179,0,.4),transparent 70%);top:-120px;left:-100px;}
+.hero-glow.g2{width:480px;height:480px;background:radial-gradient(circle,rgba(255,111,0,.28),transparent 70%);bottom:-160px;right:-120px;}
+@keyframes floaty{0%,100%{transform:translateY(0) rotate(0deg);}50%{transform:translateY(-16px) rotate(3deg);}}
+@keyframes shimmer{0%{background-position:0% 50%;}100%{background-position:200% 50%;}}
+.hi-lite{background:linear-gradient(90deg,#B34700,#FF6F00,#FFB300,#FF6F00,#B34700);background-size:200% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shimmer 7s linear infinite;}
+.sec-pill{animation:floaty 5s ease-in-out infinite;}
+.hero-om{animation:floaty 7s ease-in-out infinite;}
+/* 24×7 हेल्पलाइन बैंड */
+.helpline-band{background:linear-gradient(120deg,#4E1A00,#7A2E00 45%,#B34700);color:#FFF7E6;padding:36px 0;position:relative;overflow:hidden;}
+.helpline-band::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 15% 20%,rgba(255,179,0,.3),transparent 45%),radial-gradient(circle at 85% 80%,rgba(255,111,0,.32),transparent 45%);pointer-events:none;}
+.hp-inner{display:flex;flex-wrap:wrap;align-items:center;gap:20px 28px;position:relative;}
+.hp-ico{width:74px;height:74px;border-radius:22px;background:linear-gradient(135deg,#FFB300,#FF6F00);display:flex;align-items:center;justify-content:center;flex-shrink:0;animation:pulseRing 2.4s ease-out infinite;}
+@keyframes pulseRing{0%{box-shadow:0 0 0 0 rgba(255,179,0,.55),0 12px 30px rgba(0,0,0,.28);}70%{box-shadow:0 0 0 22px rgba(255,179,0,0),0 12px 30px rgba(0,0,0,.28);}100%{box-shadow:0 0 0 0 rgba(255,179,0,0),0 12px 30px rgba(0,0,0,.28);}}
+.hp-text{flex:1 1 260px;}
+.hp-tag{font-size:1.4rem;font-weight:800;letter-spacing:.3px;}
+.hp-sub{opacity:.92;font-size:.95rem;margin-top:5px;}
+.hp-numbers{display:flex;flex-wrap:wrap;gap:14px;}
+.hp-num{display:flex;flex-direction:column;gap:2px;background:rgba(255,253,247,.12);border:1px solid rgba(255,213,79,.55);border-radius:16px;padding:12px 22px;text-decoration:none;color:#FFF7E6;transition:transform .3s,background .3s;}
+.hp-num:hover{transform:translateY(-4px);background:rgba(255,213,79,.22);color:#fff;}
+.hp-num-label{font-size:.76rem;letter-spacing:.8px;text-transform:uppercase;color:#FFD54F;}
+.hp-num-n{font-size:1.55rem;font-weight:800;}
+.helpline-band .btn-wa{padding:12px 26px;flex-shrink:0;}
+/* प्रीलोडर */
+#preloader{position:fixed;inset:0;z-index:2000;background:radial-gradient(circle at 50% 40%,#FFFDF7,#FFE9C4);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;transition:opacity .6s ease,visibility .6s;}
+#preloader.gone{opacity:0;visibility:hidden;}
+.pl-om{font-size:96px;color:#B34700;font-family:serif;animation:omPulse 1.6s ease-in-out infinite;}
+@keyframes omPulse{0%,100%{transform:scale(1);opacity:.85;}50%{transform:scale(1.12);opacity:1;}}
+.pl-txt{color:#8D6E63;letter-spacing:3px;font-size:.95rem;}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important;}}
+
+/* ==================== अतिरिक्त आकर्षण लेयर-2 (wow) ==================== */
+.site-header{transition:background .35s ease,box-shadow .35s ease;}
+.site-header.scrolled{background:rgba(255,253,247,.88);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:0 12px 34px rgba(78,26,0,.13);}
+.sparkle{position:absolute;width:9px;height:9px;border-radius:50%;background:radial-gradient(circle,#FFE9A0,#FFB300);opacity:0;pointer-events:none;animation:twinkle 4s ease-in-out infinite;}
+@keyframes twinkle{0%,100%{opacity:0;transform:scale(.35);}50%{opacity:.85;transform:scale(1.2);}}
+.click-spark{position:fixed;width:9px;height:9px;border-radius:50%;pointer-events:none;z-index:1500;animation:sparkFly .9s ease-out forwards;}
+@keyframes sparkFly{0%{opacity:1;transform:translate(0,0) scale(1);}100%{opacity:0;transform:translate(var(--dx,20px),var(--dy,-30px)) scale(.15);}}
+.arch-frame img{animation:kenburns 22s ease-in-out infinite alternate;}
+@keyframes kenburns{0%{transform:scale(1) translate(0,0);}100%{transform:scale(1.09) translate(-1.5%,-1.5%);}}
+.sec-head h2{background:linear-gradient(90deg,#4E1A00,#B34700 28%,#FF6F00 50%,#B34700 72%,#4E1A00);background-size:200% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shimmer 8s linear infinite;}
+.stats-band{background:linear-gradient(120deg,#FFFDF7,#FFF3E0,#FFE9C4,#FFF3E0,#FFFDF7);background-size:300% 100%;animation:gradShift 14s linear infinite;}
+@keyframes gradShift{0%{background-position:0% 50%;}100%{background-position:300% 50%;}}
+.seva-card{position:relative;overflow:hidden;}
+.seva-card::after{content:"";position:absolute;top:0;left:0;right:0;height:5px;background:linear-gradient(90deg,#FFB300,#FF6F00,#FFB300);background-size:200% auto;opacity:0;transition:opacity .35s ease;}
+.seva-card:hover::after{opacity:1;animation:shimmer 2.6s linear infinite;}
+.btn-primary:hover,.btn-outline:hover,.btn-wa:hover{box-shadow:0 14px 34px rgba(255,111,0,.38);transform:translateY(-2px);}
+.float-wa{animation:waPulse 2.6s ease-out infinite;}
+@keyframes waPulse{0%{box-shadow:0 0 0 0 rgba(37,211,102,.5);}70%{box-shadow:0 0 0 22px rgba(37,211,102,0);}100%{box-shadow:0 0 0 0 rgba(37,211,102,0);}}
+.to-top{box-shadow:0 10px 26px rgba(255,111,0,.42);}
+.gcard{transition:transform .45s ease,box-shadow .45s ease;}
+.gcard:hover{transform:perspective(700px) rotateX(3deg) rotateY(-4deg) translateY(-6px) scale(1.02);}
+.upd-card{position:relative;overflow:hidden;}
+.upd-card::before{content:"";position:absolute;top:0;bottom:0;left:0;width:5px;background:linear-gradient(#FFB300,#FF6F00);}
+.foot-jaikara{color:#FFD54F !important;text-shadow:0 0 16px rgba(255,179,0,.5);animation:textPulse 3.2s ease-in-out infinite;}
+@keyframes textPulse{0%,100%{text-shadow:0 0 12px rgba(255,179,0,.4);}50%{text-shadow:0 0 32px rgba(255,213,79,.85);}}
+.hero-jaikara span{text-shadow:0 0 22px rgba(255,179,0,.55);}
+.hero-tag .dot{animation:dotPulse 2s ease-in-out infinite;}
+@keyframes dotPulse{0%,100%{box-shadow:0 0 0 4px rgba(255,111,0,.22);}50%{box-shadow:0 0 0 10px rgba(255,111,0,.09);}}
+.marquee{-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);}
+.progress-bar{box-shadow:0 0 12px rgba(255,179,0,.85);}
+.nav-links a{position:relative;}
+.nav-links a::after{content:"";position:absolute;left:10px;right:10px;bottom:-4px;height:3px;border-radius:3px;background:linear-gradient(90deg,#FF6F00,#FFB300);transform:scaleX(0);transform-origin:left;transition:transform .3s ease;}
+.nav-links a:hover::after,.nav-links a.active::after{transform:scaleX(1);}
+footer::before{content:"";position:absolute;top:0;left:0;right:0;height:6px;background:repeating-linear-gradient(90deg,#FF6F00 0 18px,#FFB300 18px 36px,#E8B44A 36px 54px);}
+footer{position:relative;}
+.qr-frame{transition:box-shadow .4s ease,transform .4s ease;}
+.qr-frame:hover{box-shadow:0 0 0 5px rgba(255,179,0,.35),0 24px 55px rgba(78,26,0,.22);transform:translateY(-4px);}
+.hero-chip{transition:transform .4s ease,box-shadow .4s ease;}
+.hero-chip:hover{transform:translateY(-5px) scale(1.03);box-shadow:0 22px 45px rgba(78,26,0,.2);}
+.hi-lite{text-shadow:0 0 40px rgba(255,179,0,.35);}
 </style>
 </head>
 <body>
+
+<div id="preloader" aria-hidden="true"><div class="pl-om">ॐ</div><div class="pl-txt">॥ गौ माते नमः ॥</div></div>
 
 <div class="updates-strip" id="updatesStrip" style="display:none;">
   <div class="us-label">🔔 आज की अपडेट</div>
@@ -502,7 +588,11 @@ footer::before{content:"";position:absolute;top:0;left:0;right:0;height:5px;
     <div class="tb-right">
       <a href="tel:+919813852240" class="js-phone-link">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.4.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.2.2 2.5.6 3.6.1.3 0 .7-.2 1l-2.3 2.2z" fill="#FFE9C4"/></svg>
-        <span>रेस्क्यू हेल्पलाइन: <span class="js-phone">9813852240</span></span>
+        <span>मुख्य संपर्क: <span class="js-phone">9813852240</span></span>
+      </a>
+      <a href="tel:+917373731178" class="js-phone2-link js-phone2-row">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.4.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.2.2 2.5.6 3.6.1.3 0 .7-.2 1l-2.3 2.2z" fill="#FFE9C4"/></svg>
+        <span>रेस्क्यू: <span class="js-phone2">7373731178</span></span>
       </a>
       <a href="https://www.instagram.com/shri.ram.gaushala.hr.10/" target="_blank" rel="noopener" class="js-ig-link">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="18" height="18" rx="5" stroke="#FFE9C4" stroke-width="1.8"/><circle cx="12" cy="12" r="4.2" stroke="#FFE9C4" stroke-width="1.8"/><circle cx="17.2" cy="6.8" r="1.2" fill="#FFE9C4"/></svg>
@@ -523,14 +613,15 @@ footer::before{content:"";position:absolute;top:0;left:0;right:0;height:5px;
         <defs><linearGradient id="bg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF6F00"/><stop offset="1" stop-color="#FFB300"/></linearGradient></defs>
       </svg>
       <div class="brand-text">
-        <div class="bt-hi">श्री राम गौशाला खेवड़ा</div>
-        <div class="bt-en">Shri Ram Gaushala · Sonipat</div>
+        <div class="bt-hi js-brand-title">श्री राम गौशाला खेवड़ा</div>
+        <div class="bt-en js-brand-sub">Shri Ram Gaushala · Sonipat</div>
       </div>
     </a>
     <nav class="nav-links" id="navLinks">
       <a href="#home">मुख्य पृष्ठ</a>
       <a href="#about">हमारे बारे में</a>
       <a href="#seva">सेवाएं</a>
+      <a href="#helpline">🚨 हेल्पलाइन</a>
       <a href="#updates">दैनिक अपडेट</a>
       <a href="#yogdan">सहयोग</a>
       <a href="#gallery">गैलरी</a>
@@ -543,6 +634,8 @@ footer::before{content:"";position:absolute;top:0;left:0;right:0;height:5px;
 
 <!-- ================= HERO ================= -->
 <section class="hero" id="home">
+  <div class="hero-glow g1"></div>
+  <div class="hero-glow g2"></div>
   <svg class="hero-mandala" viewBox="0 0 200 200" aria-hidden="true">
     <g fill="none" stroke="#E65100" stroke-width="1.2">
       <circle cx="100" cy="100" r="95"/><circle cx="100" cy="100" r="78"/><circle cx="100" cy="100" r="60"/><circle cx="100" cy="100" r="42"/><circle cx="100" cy="100" r="24"/>
@@ -780,6 +873,30 @@ footer::before{content:"";position:absolute;top:0;left:0;right:0;height:5px;
 </section>
 
 <!-- ================= DAILY UPDATES (config.js से) ================= -->
+<!-- ================= 24×7 हेल्पलाइन बैंड ================= -->
+<section class="helpline-band" id="helpline">
+  <div class="container hp-inner">
+    <div class="hp-ico">
+      <svg width="40" height="40" viewBox="0 0 24 24"><path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.4.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.2.2 2.5.6 3.6.1.3 0 .7-.2 1l-2.3 2.2z" fill="#fff"/></svg>
+    </div>
+    <div class="hp-text">
+      <div class="hp-tag js-helpline-tag">24×7 गौ रक्षा रेस्क्यू हेल्पलाइन</div>
+      <div class="hp-sub">घायल, बेसहारा या दुर्घटनाग्रस्त गौवंश की सूचना तुरंत दें — हमारी गौ एम्बुलेंस टीम पहुँचेगी।</div>
+    </div>
+    <div class="hp-numbers">
+      <a class="hp-num js-phone-link" href="tel:+919813852240">
+        <span class="hp-num-label js-phone-label">मुख्य संपर्क</span>
+        <span class="hp-num-n"><span class="js-phone">9813852240</span></span>
+      </a>
+      <a class="hp-num js-phone2-link js-phone2-row" href="tel:+917373731178">
+        <span class="hp-num-label js-phone2-label">गौ रक्षा रेस्क्यू हेल्पलाइन</span>
+        <span class="hp-num-n"><span class="js-phone2">7373731178</span></span>
+      </a>
+    </div>
+    <a class="btn btn-wa js-wa-link" href="https://wa.me/919813852240" target="_blank" rel="noopener">व्हाट्सएप करें</a>
+  </div>
+</section>
+
 <section class="updates sec-pad" id="updates">
   <div class="container">
     <div class="sec-head">
@@ -934,9 +1051,19 @@ footer::before{content:"";position:absolute;top:0;left:0;right:0;height:5px;
         <div class="c-info-card reveal d1">
           <div class="c-ico"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.4.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.2.2 2.5.6 3.6.1.3 0 .7-.2 1l-2.3 2.2z" fill="#fff"/></svg></div>
           <div>
-            <h4>फ़ोन / रेस्क्यू हेल्पलाइन</h4>
+            <h4>फ़ोन — <span class="js-phone-label">मुख्य संपर्क</span></h4>
             <a class="pv js-phone-link" href="tel:+919813852240"><span class="js-phone">+91 98138 52240</span></a>
             <p style="font-size:.86rem;">संपर्क व्यक्ति: <span class="js-contact-person">लुका अंतिल</span> — 24×7 उपलब्ध</p>
+          </div>
+        </div>
+        <div class="c-info-card reveal d1 js-phone2-row">
+          <div class="c-ico" style="background:linear-gradient(135deg,#E65100,#FF6F00)">
+            <svg width="24" height="24" viewBox="0 0 24 24"><path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.4.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.2.2 2.5.6 3.6.1.3 0 .7-.2 1l-2.3 2.2z" fill="#fff"/></svg>
+          </div>
+          <div>
+            <h4>गौ रक्षा / रेस्क्यू हेल्पलाइन</h4>
+            <a class="pv js-phone2-link" href="tel:+917373731178"><span class="js-phone2">+91 73737 31178</span></a>
+            <p style="font-size:.86rem;"><span class="js-phone2-label">गौ रक्षा रेस्क्यू हेल्पलाइन</span> — तुरंत बचाव सहायता हेतु</p>
           </div>
         </div>
         <div class="c-info-card reveal d2">
@@ -1015,7 +1142,7 @@ footer::before{content:"";position:absolute;top:0;left:0;right:0;height:5px;
           <text x="32" y="42.5" font-size="30" text-anchor="middle" fill="#4E1A00" font-family="serif">ॐ</text>
           <defs><linearGradient id="bg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF6F00"/><stop offset="1" stop-color="#FFB300"/></linearGradient></defs>
         </svg>
-        <h4>श्री राम गौशाला खेवड़ा</h4>
+        <h4 class="js-brand-title">श्री राम गौशाला खेवड़ा</h4>
         <p>
           बाबा रामलाल गौ रक्षा दल, खेवड़ा के सानिध्य में बेसहारा, घायल एवं बीमार गौवंश के
           उद्धार, उपचार एवं संरक्षण हेतु समर्पित। गौ माता की सेवा ही हमारा संकल्प है।
@@ -1061,6 +1188,10 @@ footer::before{content:"";position:absolute;top:0;left:0;right:0;height:5px;
           <li>
             <svg width="17" height="17" viewBox="0 0 24 24" style="flex-shrink:0;margin-top:4px"><path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.4.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.2.2 2.5.6 3.6.1.3 0 .7-.2 1l-2.3 2.2z" fill="#FFB300"/></svg>
             <a class="js-phone-link" href="tel:+919813852240"><span class="js-phone">+91 98138 52240</span> (<span class="js-contact-person">लुका अंतिल</span>)</a>
+          </li>
+          <li class="js-phone2-row">
+            <svg width="17" height="17" viewBox="0 0 24 24" style="flex-shrink:0;margin-top:4px"><path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.4.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.2.2 2.5.6 3.6.1.3 0 .7-.2 1l-2.3 2.2z" fill="#FFB300"/></svg>
+            <a class="js-phone2-link" href="tel:+917373731178"><span class="js-phone2">+91 73737 31178</span> (<span class="js-phone2-label">गौ रक्षा रेस्क्यू</span>)</a>
           </li>
           <li>
             <svg width="17" height="17" viewBox="0 0 24 24" style="flex-shrink:0;margin-top:4px"><rect x="3" y="3" width="18" height="18" rx="5" stroke="#FFB300" stroke-width="1.8" fill="none"/><circle cx="12" cy="12" r="4.2" stroke="#FFB300" stroke-width="1.8" fill="none"/></svg>
@@ -1112,15 +1243,34 @@ footer::before{content:"";position:absolute;top:0;left:0;right:0;height:5px;
   };
 
   /* ---------- 1. संपर्क लिंक/टेक्स्ट अपडेट ---------- */
+  var T = C.texts || {};
   var digits = String(C.phone || "").replace(/\D/g, "");
+  var digits2 = String(C.phone2 || "").replace(/\D/g, "");
   var wa = String(C.whatsapp || "").replace(/\D/g, "") || ("91" + digits);
-  document.querySelectorAll('a[href^="tel:"], .js-phone-link').forEach(function (a) {
+  document.querySelectorAll(".js-phone2-link").forEach(function (a) {
+    if (digits2) a.href = "tel:+91" + digits2;
+  });
+  document.querySelectorAll('a[href^="tel:"]:not(.js-phone2-link), .js-phone-link:not(.js-phone2-link)').forEach(function (a) {
     if (digits) a.href = "tel:+91" + digits;
   });
   document.querySelectorAll(".js-phone").forEach(function (el) {
     if (digits) el.textContent = el.textContent.indexOf("+91") === 0
       ? "+91 " + digits.slice(0,5) + " " + digits.slice(5) : digits;
   });
+  document.querySelectorAll(".js-phone2").forEach(function (el) {
+    if (digits2) el.textContent = el.textContent.indexOf("+91") === 0
+      ? "+91 " + digits2.slice(0,5) + " " + digits2.slice(5) : digits2;
+  });
+  document.querySelectorAll(".js-phone-label").forEach(function (el) {
+    if (C.phoneLabel) el.textContent = C.phoneLabel;
+  });
+  document.querySelectorAll(".js-phone2-label").forEach(function (el) {
+    if (C.phone2Label) el.textContent = C.phone2Label;
+  });
+  if (!digits2) document.querySelectorAll(".js-phone2-row").forEach(function (el) { el.style.display = "none"; });
+  document.querySelectorAll(".js-brand-title").forEach(function (el) { if (T.brandTitle) el.textContent = T.brandTitle; });
+  document.querySelectorAll(".js-brand-sub").forEach(function (el) { if (T.brandSub) el.textContent = T.brandSub; });
+  document.querySelectorAll(".js-helpline-tag").forEach(function (el) { if (T.helplineTag) el.textContent = T.helplineTag; });
   document.querySelectorAll('a[href*="wa.me"], .js-wa-link').forEach(function (a) {
     try {
       var u = new URL(a.href, location.href);
@@ -1467,7 +1617,70 @@ footer::before{content:"";position:absolute;top:0;left:0;right:0;height:5px;
       "संदेश: " + encodeURIComponent(msg);
     window.open("https://wa.me/" + wa + "?text=" + text, "_blank");
   });
+/* ---------- 10. प्रीलोडर ---------- */
+  var pl = document.getElementById("preloader");
+  function hidePl(){
+    if (pl && pl.classList) {
+      pl.classList.add("gone");
+      setTimeout(function(){ if (pl && pl.parentNode) pl.parentNode.removeChild(pl); }, 700);
+    }
+  }
+  if (document.readyState === "complete") setTimeout(hidePl, 500);
+  else window.addEventListener("load", function(){ setTimeout(hidePl, 500); });
+  setTimeout(hidePl, 2500);
+
+/* ---------- 11. अतिरिक्त आकर्षण (sparkles + glass nav + click burst) ---------- */
+  (function extra(){
+    var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var hdr = document.getElementById("siteHeader");
+    function onScroll(){
+      if (hdr && hdr.classList) hdr.classList.toggle("scrolled", (window.scrollY || 0) > 40);
+    }
+    window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+    if (reduced) return;
+    var hero = document.querySelector(".hero");
+    if (hero) {
+      for (var i = 0; i < 14; i++) {
+        var sp = document.createElement("span");
+        sp.className = "sparkle";
+        sp.style.left = (Math.random() * 100) + "%";
+        sp.style.top = (Math.random() * 100) + "%";
+        sp.style.animationDelay = (Math.random() * 5) + "s";
+        sp.style.animationDuration = (3 + Math.random() * 4) + "s";
+        hero.appendChild(sp);
+      }
+    }
+    var hv = document.querySelector(".hero-visual");
+    if (hv && hero) {
+      hero.addEventListener("mousemove", function (e) {
+        var r = hero.getBoundingClientRect();
+        var x = (e.clientX - r.left) / r.width - .5;
+        var y = (e.clientY - r.top) / r.height - .5;
+        hv.style.transform = "translate(" + (x * 12).toFixed(1) + "px," + (y * 12).toFixed(1) + "px)";
+      });
+      hero.addEventListener("mouseleave", function(){ hv.style.transform = ""; });
+    }
+    document.addEventListener("click", function (e) {
+      if (!document.body.contains) return;
+      for (var i = 0; i < 7; i++) {
+        var d = document.createElement("i");
+        d.className = "click-spark";
+        var ang = Math.random() * Math.PI * 2;
+        var dist = 26 + Math.random() * 46;
+        d.style.left = e.clientX + "px";
+        d.style.top = e.clientY + "px";
+        d.style.setProperty("--dx", (Math.cos(ang) * dist).toFixed(1) + "px");
+        d.style.setProperty("--dy", (Math.sin(ang) * dist - 30).toFixed(1) + "px");
+        d.style.background = ["#FFB300", "#FF6F00", "#E8B44A", "#FF8F00"][i % 4];
+        document.body.appendChild(d);
+        (function(el){ setTimeout(function(){ if (el.parentNode) el.parentNode.removeChild(el); }, 950); })(d);
+      }
+    });
+  })();
+
 })();
 </script>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a69a26cde9cdcd07',t:'MTc5NzIxOTI1Mw=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a69a26cde9cdcd07',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>
